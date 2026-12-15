@@ -2,12 +2,12 @@
   "expo": {
     "name": "Siberian · Продажи",
     "slug": "siberian-salessiberian-sales",
-    "version": "1.5.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
       "package": "uz.siberian.sales",
-      "versionCode": 6,
+      "versionCode": 7,
       "runtimeVersion": {
         "policy": "appVersion"
       }
