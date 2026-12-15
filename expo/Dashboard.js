@@ -6,7 +6,7 @@ const glass={backgroundColor:'#071b18',experimental_backgroundImage:'linear-grad
 const icons=[{"uri":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAOhSURBVHhe7d2hchRBEAbgyEgkMhIZiYzkEZCRSB6BN+AxkDwCEolEIpFIXDc1VZuqq5+52e79p/d2dvqripv9e3aO7a66S467u5RSSiklD1V9parPIvJFRD6o6mtck4Ko6pOI/NELIvJXRN7j2tSZiHy8PHgkIp/xmtSBqt6XdoMHXiMi30qLwoy0kao+iMgPPOgWEfmlqo+YlZxq/d4q5wJprd9b5Vxw8vR7q5wLRp5+v6x7XA53Vc6FFZ5+vzwh9y/XljaDa2pyLlzh6fdlLV5flIMtB4zra3IuLDz9fnk6njDj0tKSSqtZNf1c2NDvHzCjphxqzoUVTL+3yrlwRY9+b5Vz4ULvfm+VcyGw31tNPRf26PdW082FPfu91RRz4Vb93urUc+HW/d7qlHPhSP3e6jRz4Yj93mrouXD0fm815FwYpd9bDTUXRuz3VoefCyP3e6tDzoWz9HurQ82Fs/V7q0PMhTP3e6ubzYUZ+r3VrnNhtn5vtctcmLXfW4XOhSXc+gqfst9bOeZC6RC2f6Sq+gkDas7e762sc0FEvuK1VSLyHS++NFO/t7LMhXJueF1VK2jGfm9lmQt4TVXrBZi531uJyG88tBe4tqr1AuDa9D/6/OiAydHnRwdMjj4/OmBy9PnRAZOjz48OmBx9fnTA5OjzowMmR58fHTA5+vzogMnR50cHbFDeRynvwpb3Unb4KW8hv8E99EKfHx3gVL5sqVUzwvK57VvcSw+te8G1VXSAk/VDjd7K04B76YE+PzrAyfrRZ2/lKcC99ECfHx3g1KoXDffSQ+t+cG0VHeDUqhcN99JD635wbRUd4NSqFw330kPrfnBtFR3gFF0vOh/R9egAp+h60fmIrkcHOEXXi85HdD06wCm6XnQ+ouvRAU7R9aLzEV2PDnCKrhedj+h6dIBTdL3ofETXowOcoutF5yO6Hh3gFF0vOh/R9egAp+h60fmIrkcHOEXXi85HdD06wCm6XnQ+ouvRAU7R9aLzEV2PDnCKrhedj+h6dIBTdL3ofETXowOcoutF5yO6Hh3gFF0vOh/R9egAp+h60fmIrkcHOEXXi85HdD06wCm6XnQ+ouvRAU7R9aLzEV2vFVD5PcseP1f/yhz3tsVw99Pa8N5wb1sMdz/DbXjFcPcjIj/xwlvBvW0x3P1Yv6QpWjk43NsWw91P+b15vPhGnnFvWwx5PyLy7laPbvmyi/K/ZOOeGGe7n5RSSimllNK4/gF2zTHfVD4aKAAAAABJRU5ErkJggg=="},{"uri":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAALcSURBVHhe7dyxbVVREEVRl0BICZRACZRBSBl0QBmUQQmEhIQuwdlc9CWQrKOrNx7tf3w9YpbkjPP3PLAz8x4exhhjjDHGGGO8TWutd2utrxHx48DXt7XWB73pSrd7L6213kfE73VQRDxFxEe9bafbvam//6LH3b679LadbvemIuKnfvgJt+8qvW2n272p0z/Oz+ltO93uTXV7oG73pro9ULd7U1cPpH/2HmiP7qvsPXtA0B7dV9l79oCgPbqvsvfsAUF7dF9l79kDgvbovsreswcE7dF9lb1nDwjao/sqe88eELRH91X2nj0gaI/uq+w9e0DQHt1X2Xv2gKA9uq+y9+wBQXt0X2Xv2QOC9ui+yt6zBwTt0X2VvWcPCNqj+yp7zx4QtEf3VfaePSBoj+6r7D17QNAe3VfZe/aAoD26r7L37AFBe3RfZe/ZA4L26L7K3rsKbH4v8h5fT9r5R2/b6XZv6uqBXpvettPt3lS3B+p2byoifukHn6K37XS7NxUR3/WDT7j9xeptO93uTd1+z10//JDPettOt3tfJCI+nfrRjojHiPiiN13pdu8YY4wxxhhjjLem27sXut17qdu7F7rdm+r27oVu96a6vXuh272p0z/Oz+ltO93uTXV7oG73pro9ULd7U1cPpH/2HmiP7qvsPXtA0B7dV9l79oCgPbqvsvfsAUF7dF9l79kDgvbovsreswcE7dF9lb1nDwjao/sqe88eELRH91X2nj0gaI/uq+w9e0DQHt1X2Xv2gKA9uq+y9+wBQXt0X2Xv2QOC9ui+yt6zBwTt0X2VvWcPCNqj+yp7zx4QtEf3VfaePSBoj+6r7D17QNAe3VfZe/aAoD26r7L37AFBe3RfZe/ZA4L26L7K3rsKbH4v8h5f6N0L3e5NXT3Qa9Pbdrrdm+r2QN3uTZ36D887ettOt3tT3d690O3eVLd3L3S790W6vXuh271jjDHGGGOM/8cf5xkeUa2gaEUAAAAASUVORK5CYII="},{"uri":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAGaSURBVHhe7ds/SkNBFEbxlC7FJbgUS5dhmc7SJVi6DEtLS0uXYfeNjH9IvBoj8uYdYc4P0mV4MCdGAvduNpIkSZIkSdI/11o7ba1tk9wluUpyVt+jQVprF0me21fb+l4trH/yD1z+qyTn9YwWlOS6Xvq+/pVUz2hBSR7qpe/rfx31jBaU5KleelXPaEEGgBkAZgCYAWAGgBkAZgCYAWAGgBkAZgCYAWAGgBkAZgCYAWAGgBkAZgCYAWAGgBkAZgCYAWAGgBngXZnPX/N1cDL6wzdnRr/W3U/4YT5/duP3E47N589u+H7Csfn82fWvpHpni0pyXx+qneH7CUlu6kO10xdI6p0tqn/H1Yfqk/H/iJPc1qfq7dPfWjup9zVEa+3y2L7WLJI89t8Cq10+yV/CMAPADAAzAMwAMAPADAAzAMwAMAPADAAzAMwAMAPADAAzAMwAMAPADAAzAMwAMAPADAAzAMwAMAPADADrc5j1wqt6Rgs6tp8wfD5/dr/YTxg/nz+7Q/sJq87nz25/P2Gq+XxJkiRJkqS/ewEqR7PSzSPw0QAAAABJRU5ErkJggg=="},{"uri":"data:image/png;base64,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"},{"uri":"data:image/png;base64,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"}];
 function Dock({page,go,accent}){
  const [width,resize]=useState(0);
- const active=page===5||page===8?4:page;
+ const active=page>=9?0:page===5||page===8?4:page;
  const shine=useRef(new Animated.Value(0)).current;
  const previous=useRef(active);
  const reduced=useRef(false);
@@ -49,11 +49,11 @@ function Dock({page,go,accent}){
 }
 function Chart({values,accent}){
  const [width,measure]=useState(0);
- const max=Math.max(1,...values);
+ const min=Math.min(0,...values),max=Math.max(1,Math.max(0,...values)-min);
  const step=width/Math.max(1,values.length-1);
- return <View accessible accessibilityLabel="Выручка по дням" onLayout={e=>measure(e.nativeEvent.layout.width)} style={{height:84,marginHorizontal:4}}>
+ return <View accessible accessibilityLabel="Суммы по дням" onLayout={e=>measure(e.nativeEvent.layout.width)} style={{height:84,marginHorizontal:4}}>
  {width>0&&values.map((v,i)=>{
- const y=78-71*v/max,dy=71*(v-(values[i+1]??v))/max;
+ const y=78-71*(v-min)/max,dy=71*(v-(values[i+1]??v))/max;
  const len=Math.hypot(step,dy);
  return i===values.length-1?<View key={i} style={{position:'absolute',top:y-4,left:i*step-4,width:9,height:9,borderRadius:5,backgroundColor:accent}}/>:<View key={i} style={{position:'absolute',top:y+dy/2-1.3,left:i*step+(step-len)/2,height:2.6,width:len+1,borderRadius:2,backgroundColor:accent,transform:[{rotate:Math.atan2(dy,step)+'rad'}]}}/>
  })}
@@ -62,7 +62,7 @@ function Chart({values,accent}){
 const row={flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6,flexWrap:'wrap'};
 function T({children,s=16,color='white'}){return <Text style={{color,fontWeight:s>18?'700':'500',fontSize:s}}>{children}</Text>}
 function Field({v,set,label,type='default'}){return <TextInput style={{...glass,color:'white',fontSize:17}} placeholderTextColor="#abbdb8" placeholder={label} accessibilityLabel={label} keyboardType={type} value={v} onChangeText={set}/>}
-const names=['Главная','Каталог','Корзина','Клиенты','Профиль','Склад','Клиент','Оплата','Расходы'];
+const names=['Главная','Каталог','Корзина','Клиенты','Профиль','Склад','Клиент','Оплата','Расходы','Прибыль','Журнал'];
 export default function Dashboard({db,photos,save,open,busy}) {
  const [page,go]=useState(0),[period,select]=useState(2),[cart,set]=useState({}),[q,search]=useState('');
  const [name,customer]=useState(''),[phone,number]=useState(''),[payment,pay]=useState('cash');
@@ -93,18 +93,19 @@ export default function Dashboard({db,photos,save,open,busy}) {
  }
  return <KeyboardAvoidingView behavior="height" style={{position:'absolute',inset:0,backgroundColor:'#020c0a',paddingHorizontal:17,paddingVertical:10,experimental_backgroundImage:'linear-gradient(162deg, #010504 45%, #001e19 72%, #034436 79%, #01100d 84%, #010605 100%)'}}>
 
- <View style={row}>{page>0&&btn('‹ Назад',back)}<T s={29}>{names[page]}</T>{page===0&&<Pressable onPress={()=>go(5)} style={{padding:12}}><T color={accent}>Склад  ›</T></Pressable>}</View>
+ <View style={row}>{page>=5&&btn('‹ Назад',back)}<T s={29}>{names[page]}</T>{page===0&&<Pressable onPress={()=>go(5)} style={{padding:12}}><T color={accent}>Склад  ›</T></Pressable>}</View>
  <ScrollView key={page} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingVertical:16}}>
  <Animated.View style={{gap:14,opacity:fade,transform:[{translateY:fade.interpolate({inputRange:[0,1],outputRange:[9,0]})}]}}>
+ {(page===9||page===10)&&<Reports key={page} db={db} save={save} open={open} period={period} profit={page===9} accent={accent} btn={btn}/>}
  {page===0&&<>
  <View style={{flexDirection:'row',borderBottomWidth:1,borderColor:'#ffffff28'}}>{['День','Неделя','Месяц'].map((v,i)=><Pressable key={v} onPress={()=>select(i)} style={{flex:1,alignItems:'center',paddingVertical:11,borderBottomWidth:2,borderColor:period===i?accent:'transparent'}}><T color={period===i?'white':'#a5b5b1'}>{v}</T></Pressable>)}</View>
  <View style={glass}><T>Выручка</T><T s={30}>{money(stats.revenue)}</T>
  {stats.revenue>0?(period===0?<T color={accent}>Продаж сегодня · {db.sales.filter(s=>s.date===date()).length}</T>:<Chart values={stats.values} accent={accent}/>):<View style={row}><T color="#b3c7c1">Пока нет продаж</T><Pressable onPress={()=>go(1)} style={{paddingVertical:12}}><T color={accent}>К товарам  →</T></Pressable></View>}</View>
 
- <View style={{flexDirection:'row',gap:10}}>{labels.slice(0,2).map((v,i)=>hidden.includes(i)?null:<Pressable key={v} style={{...glass,flex:1,padding:13}} onPress={()=>i?go(8):open('journal')}><T color="#c5d8d1">{v}</T><Text adjustsFontSizeToFit numberOfLines={1} style={{fontSize:21,fontWeight:'700',color:'white'}}>{money(i?stats.expenses:stats.profit)}</Text></Pressable>)}</View>
+ <View style={{flexDirection:'row',gap:10}}>{labels.slice(0,2).map((v,i)=>hidden.includes(i)?null:<Pressable key={v} style={{...glass,flex:1,padding:13}} onPress={()=>i?go(8):go(9)}><T color="#c5d8d1">{v}</T><Text adjustsFontSizeToFit numberOfLines={1} style={{fontSize:21,fontWeight:'700',color:'white'}}>{money(i?stats.expenses:stats.profit)}</Text></Pressable>)}</View>
  {!hidden.includes(2)&&<Pressable onPress={()=>go(3)} style={{...glass,...row}}><View style={{gap:4}}><T color="#c5d8d1">Долги клиентов</T><T s={22}>{money(stats.debt)}</T></View><T s={23} color={accent}>›</T></Pressable>}
  {low.map(p=><Pressable key={p.id} onPress={()=>{pick(p.id);go(5)}}><T color="#ffcc78">●  {p.name} · осталось {stock(db,p.id).qty} шт.</T></Pressable>)}
- <Pressable onPress={()=>open('journal')} style={{...row,padding:10}}><T>Журнал и отчёты Excel</T><T color={accent}>↗</T></Pressable></>}
+ <Pressable onPress={()=>go(10)} style={{...row,padding:10}}><T>Журнал и отчёты Excel</T><T color={accent}>›</T></Pressable></>}
  {page===1&&<><Field v={q} set={search} label="Поиск товара"/><View style={row}>{products.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())).map(p=><View key={p.id} style={{width:'48%',gap:8,marginBottom:16}}>{photo(p,145)}<T>{p.name}</T><T color={accent}>{money(p.price)}</T>{cart[p.id]?control(p):btn('+ В корзину',()=>set({...cart,[p.id]:1}))}</View>)}</View></>}
  {[2,6,7].includes(page)&&<View style={row}>{[2,6,7].map((v,i)=><T key={v} color={page===v?accent:'#99aba4'}>{i+1} · {names[v]}</T>)}</View>}
  {page===2&&(basket.length?<>{basket.map(p=><View key={p.id} style={glass}><T s={18}>{p.name}</T><T>{money(p.price*cart[p.id])}</T><View style={row}>{control(p)}{btn('Удалить',()=>set({...cart,[p.id]:0}))}</View></View>)}{btn('Очистить корзину',()=>set({}))}<T s={23}>Итого · {money(sum)}</T>{btn('Далее',()=>go(6),true)}</>:btn('Выбрать товары',()=>go(1),true))}
@@ -113,7 +114,7 @@ export default function Dashboard({db,photos,save,open,busy}) {
  {page===7&&<><T>{name} · {phone}</T><T s={25}>{money(sum)}</T>{['cash','card','debt'].map((v,i)=>btn(['Наличными','Картой','В долг'][i],()=>pay(v),payment===v))}
  {btn('Подтвердить продажу',()=>save(checkout(db,cart,name,phone,payment,date(),String(Date.now())),()=>{set({});customer('');number('');pay('cash');go(0);Alert.alert('Продажа сохранена')}),true)}</>}
 {page===3&&(clients.size?[...clients.values()].map(group=><View key={group[0].id} style={glass}><T s={21}>{group.at(-1).customer}</T><T>{group.at(-1).phone}</T>{group.slice().reverse().map(s=><View key={s.id} style={{gap:8}}><T color={accent}>{s.date} · {money(total(s))}</T><T>{s.lines.map(l=>l.name+' × '+l.qty).join(', ')}</T>{owing(s)>0&&<><T>Долг · {money(owing(s))}</T><Field v={part[s.id]||''} set={v=>edit({...part,[s.id]:v})} label="Сумма погашения" type="numeric"/>{btn('Записать оплату',()=>{const v=Number(part[s.id]);if(!Number.isSafeInteger(v)||v<=0||v>owing(s))throw Error('Проверьте сумму');save({...db,sales:db.sales.map(x=>x.id===s.id?{...x,paid:(x.paid||0)+v,receipts:[...(x.receipts||[]),{date:date(),value:v}]}:x)},()=>edit({}))})}</>}</View>)}</View>):<T>Здесь появятся покупатели после первой продажи</T>)}
- {page===4&&<>{btn('Склад',()=>go(5))}{btn('Расходы',()=>go(8))}{btn('Отчёты Excel',()=>open('journal'))}{btn('Копии, товары и обновления',()=>open('settings'))}
+ {page===4&&<>{btn('Склад',()=>go(5))}{btn('Расходы',()=>go(8))}{btn('Отчёты Excel',()=>go(10))}{btn('Копии, товары и обновления',()=>open('settings'))}
  <T s={21}>Цвет акцента</T><View style={row}>{['#84ffda','#91bcff','#d4b0ff','#ffffff'].map(c=><Pressable key={c} disabled={busy} onPress={()=>save({...db,accent:c})} style={{backgroundColor:c,width:50,height:50,borderRadius:26}}/>)}</View>
  <T s={21}>Виджеты</T>{labels.map((v,i)=>btn((hidden.includes(i)?'+ ':'✓ ')+v,()=>save({...db,hidden:hidden.includes(i)?hidden.filter(x=>x!==i):[...hidden,i]}),!hidden.includes(i)))}</>}
  {page===5&&<><T>Перед первой продажей внесите текущий остаток и закупочную цену. Себестоимость рассчитывается по средней цене.</T>
@@ -126,4 +127,70 @@ export default function Dashboard({db,photos,save,open,busy}) {
  {page===1&&basket.length>0&&btn('Корзина · '+money(sum),()=>go(2),true)}
  {![6,7].includes(page)&&<Dock page={page} go={go} accent={accent}/>}
  </KeyboardAvoidingView>
+}
+
+function rangeFor(mode,offset,now=new Date()){
+ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
+ const iso=x=>[x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');
+ if(mode===4)return ['0001-01-01','9999-12-31'];
+ if(mode===0)d.setDate(d.getDate()+offset);
+ if(mode===1)d.setDate(d.getDate()-(d.getDay()+6)%7+7*offset);
+ if(mode>=2){d.setDate(1);d.setMonth(mode===2?d.getMonth()+offset:3*(Math.floor(d.getMonth()/3)+offset))}
+ const start=iso(d);
+ if(mode===1)d.setDate(d.getDate()+6);
+ if(mode>=2)d.setMonth(d.getMonth()+(mode===2?1:3),0);
+ return [start,iso(d)];
+}
+function Reports({db,save,open,period,profit,accent,btn}){
+ const [mode,choose]=useState(period),[offset,shift]=useState(0),[query,find]=useState(''),[method,filter]=useState(''),[draft,edit]=useState(null);
+ const [start,end]=rangeFor(mode,offset);
+ const pretty=x=>x.split('-').reverse().join('.');
+ const within=s=>s.date>=start&&s.date<=end;
+ const methods={'':'Все',cash:'Наличные',card:'Карта',debt:'Долг'};
+ const sales=db.sales.filter(s=>within(s)&&(profit||((!method||s.payment===method)&&[s.customer,s.phone,...s.lines.map(l=>l.name)].join(' ').toLowerCase().includes(query.toLowerCase().trim())))).reverse().sort((a,b)=>b.date.localeCompare(a.date));
+ const days=new Map();
+ let revenue=0,cost=0,expenses=0,known=true;
+ function add(d,v){days.set(d,(days.get(d)||0)+v)}
+ for(const s of sales){
+  revenue+=total(s);add(s.date,total(s));
+  for(const l of s.lines){if(l.cost==null)known=false;else{cost+=l.cost*l.qty;add(s.date,-l.cost*l.qty)}}
+ }
+ for(const e of (db.expenses||[]).filter(within)){expenses+=e.value;add(e.date,-e.value)}
+ const dates=[...days.keys()].sort(),values=dates.map(d=>days.get(d));
+ const payment=(v,fn,all)=><View style={row}>{Object.entries(methods).filter(([k])=>all||k).map(([k,t])=>btn(t,()=>fn(k),v===k))}</View>;
+ function commit(){
+  const lines=draft.lines.map(l=>{
+   if(!/^\d{1,5}$/.test(l.qty)||+l.qty<1||!/^\d{1,9}$/.test(l.price))throw Error('Проверьте количество и цену');
+   return {...l,qty:+l.qty,price:+l.price}
+  });
+  const s={...draft,customer:draft.customer.trim(),lines};
+  if(!s.customer||!/^\d{7,15}$/.test((s.phone||'').replace(/\D/g,''))||!methods[s.payment]||!s.payment)throw Error('Укажите покупателя, телефон и оплату');
+  if(s.paid&&(s.payment!=='debt'||total(s)<s.paid))throw Error('Уже есть частичная оплата');
+  const next={...db,sales:db.sales.map(x=>x.id===s.id?s:x)};
+  for(const l of lines)if(l.cost!=null&&stock(next,l.productId)?.qty<0)throw Error('Недостаточно товара на складе');
+  save(next,()=>edit(null))
+ }
+ if(draft)return <View style={glass}><T s={20}>Изменить продажу</T>
+ <Field label="Имя" v={draft.customer} set={customer=>edit({...draft,customer})}/>
+ <Field label="Телефон" v={draft.phone||''} set={phone=>edit({...draft,phone})} type="phone-pad"/>
+ {payment(draft.payment,payment=>edit({...draft,payment}),false)}
+ {draft.lines.map((l,i)=><View key={i} style={{gap:6}}><T>{l.name}</T>
+ {['qty','price'].map(k=><View key={k}><T color="#bed3ce">{k==='qty'?'Количество':'Цена за единицу'}</T><Field label={k==='qty'?'Шт.':'Сум'} type="numeric" v={String(l[k])} set={v=>edit({...draft,lines:draft.lines.map((x,j)=>j===i?{...x,[k]:v}:x)})}/></View>)}</View>)}
+ {btn('Сохранить',commit,true)}{btn('Отмена',()=>edit(null))}</View>;
+ return <>
+ <View style={row}>{['День','Неделя','Месяц','Квартал','Всё время'].slice(0,profit?4:5).map((v,i)=>btn(v,()=>{choose(i);shift(0)},mode===i))}</View>
+ {mode!==4&&<View style={row}>{btn('‹',()=>shift(offset-1))}<T s={14}>{pretty(start)}{start!==end?' – '+pretty(end):''}</T>{btn('›',()=>shift(Math.min(0,offset+1)))}</View>}
+ {profit?<><View style={glass}><T>Чистая прибыль</T><T s={26} color={accent}>{known?money(revenue-cost-expenses):'Нет себестоимости'}</T>
+ {known&&values.length>1&&<><Chart values={values} accent={accent}/><T s={13}>Прибыль по дням операций · {pretty(dates[0])} — {pretty(dates.at(-1))}</T></>}</View>
+ {['Выручка','Себестоимость','Расходы'].map((v,i)=><View key={v} style={{...glass,...row}}><T>{v}</T><T>{money([revenue,known?cost:null,expenses][i])}</T></View>)}
+ <T color="#b4c9c2">Выручка включает продажи в долг. Прибыль рассчитана после вычета себестоимости и расходов.</T>
+ {dates.reverse().map(d=><View key={d} style={row}><T>{pretty(d)}</T><T>{known?money(days.get(d)):'—'}</T></View>)}</>:<>
+ <Field v={query} set={find} label="Покупатель, телефон или товар"/>{payment(method,filter,true)}
+ <View style={glass}><T>Продаж · {sales.length}</T><T s={24}>{money(revenue)}</T>
+ {sales.length>0&&btn('Экспорт в Excel',()=>open('xlsx',{start:mode===4?sales.at(-1).date:start,end:mode===4?sales[0].date:end,ids:sales.map(s=>s.id)}),true)}</View>
+ {!sales.length&&<T>По этим условиям продаж нет</T>}
+ {sales.map(s=><View key={s.id} style={glass}><T s={20}>{s.customer}</T><T>{s.phone}</T><T color={accent}>{pretty(s.date)} · {methods[s.payment]||'Без способа оплаты'}</T>
+ {s.lines.map((l,i)=><T key={i}>{l.name} · {l.qty} × {money(l.price)}</T>)}<T s={19}>{money(total(s))}</T>
+ <View style={row}>{btn('Изменить',()=>edit(s))}{btn('Удалить',()=>Alert.alert('Удалить продажу?',s.customer+' · '+money(total(s))+'\nИзменятся остатки и долги. Связанные оплаты также удалятся.',[{text:'Отмена',style:'cancel'},{text:'Удалить',style:'destructive',onPress:()=>save({...db,sales:db.sales.filter(x=>x.id!==s.id)})}]))}</View></View>)}</>}
+ </>
 }
