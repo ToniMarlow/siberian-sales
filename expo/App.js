@@ -1,7 +1,7 @@
 import Dashboard from './Dashboard';
 import {Pressable, Text} from 'react-native';
 import React, { useEffect, useRef } from 'react';
-import { Alert, View } from 'react-native';
+import { Animated, Alert, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { File, Paths } from 'expo-file-system';
@@ -15,7 +15,7 @@ const origin = 'https://sales.internal.invalid/';
 const jpegPrefix = 'data:image/jpeg;base64,';
 const photoHost = 'static.siberianhealth.com';
 const shopHost = 'uz.siberianhealth.com';
-const source = { html: salesHtml.replace('</style>', 'nav,[data-edit],[data-delete]{display:none!important}</style>'), baseUrl: origin };
+const source = { html: salesHtml.replace('</style>', 'header,nav,[data-edit],[data-delete]{display:none!important}body,html{background:#020d0b!important;color:white}body:before,body:after{display:none!important}main{padding:12px!important}section{background:linear-gradient(135deg,#142e28,#051412 65%,#10332c)!important;border:1px solid #ffffff30!important;border-radius:22px!important;box-shadow:none!important}input,select,button.light{background:#041411!important;color:#bcffeb!important}button:not(.light){background:#87ffda!important;color:#021810!important}h2{font-size:19px!important}</style>').replace('Версия 1.5.', 'Siberian Sales 2.0.'), baseUrl: origin };
 const permittedExport = /^(?:sales_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.xlsx|siberian-backup-\d{4}-\d{2}-\d{2}\.json)$/;
 
 async function loadPhoto(address, id) {
@@ -35,6 +35,20 @@ async function loadPhoto(address, id) {
   return File.downloadFileAsync(url.href, file, { idempotent: true });
 }
 
+function Intro({ready}){
+ const motion=useRef(new Animated.Value(0)).current;
+ const opacity=useRef(new Animated.Value(1)).current;
+ const [done,finish]=React.useState(false);
+ useEffect(()=>{const a=Animated.timing(motion,{toValue:1,duration:680,useNativeDriver:true});a.start();return ()=>a.stop()},[]);
+ useEffect(()=>{const t=setTimeout(()=>Animated.timing(opacity,{toValue:0,duration:220,useNativeDriver:true}).start(({finished})=>finished&&finish(true)),ready?700:4500);return ()=>clearTimeout(t)},[ready]);
+ if(done)return null;
+ return <Animated.View style={{position:'absolute',inset:0,backgroundColor:'#020d0b',alignItems:'center',justifyContent:'center',opacity}}>
+ <Animated.View style={{alignItems:'center',opacity:motion,transform:[{scale:motion.interpolate({inputRange:[0,0.8,1],outputRange:[0.74,1.04,1]})}]}}>
+ <View style={{backgroundColor:'#113b34',borderRadius:29,borderColor:'#85f9d9',borderWidth:1,width:92,height:92,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
+ <Text style={{color:'#86ffda',fontSize:35,fontWeight:'800',letterSpacing:-2}}>SW</Text>
+ <Animated.View style={{position:'absolute',width:16,height:140,backgroundColor:'#ffffff33',transform:[{translateX:motion.interpolate({inputRange:[0,1],outputRange:[-80,80]})},{rotate:'22deg'}]}}/>
+ </View><Text style={{color:'white',fontWeight:'700',fontSize:24,marginTop:18}}>Siberian Sales</Text></Animated.View></Animated.View>
+}
 export default function App() {
   const [home,setHome]=React.useState(true);
   const [db,setDb]=React.useState(null);
@@ -60,7 +74,15 @@ export default function App() {
       for(const [id,uri] of Object.entries(productPhotos))window.ReactNativeWebView.postMessage(JSON.stringify({action:'image',id,uri}));
     })();true;`);
   }
-  function open(tab){
+  function open(tab,report){
+    if(tab==='xlsx'){
+      web.current.injectJavaScript(`(function(){
+        const {start,end,ids}=JSON.parse(${JSON.stringify(JSON.stringify(report))});
+        const selected=new Set(ids);
+        download('sales_'+start+'_'+end+'.xlsx',workbook(start,end,data.sales.filter(s=>selected.has(s.id))),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      })();true;`);
+      return;
+    }
     web.current?.injectJavaScript(`document.querySelector('[data-tab="${tab}"]').click();true;`);
     setHome(false);
   }
@@ -180,8 +202,8 @@ export default function App() {
   }
 
   return (
-    <SafeAreaProvider style={{ backgroundColor: '#061523' }}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#061523' }}>
+    <SafeAreaProvider style={{ backgroundColor: '#020d0b' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#020d0b' }}>
         <View style={{ flex: 1 }}>
           {!home && <Pressable accessibilityRole="button" style={{padding:14}} onPress={refreshHome}><Text style={{color:'#87ffda'}}>‹  Главная</Text></Pressable>}
           <WebView
@@ -196,9 +218,10 @@ export default function App() {
             allowFileAccess={false}
             mixedContentMode="never"
             setSupportMultipleWindows={false}
-            style={{ backgroundColor: '#061523' }}
+            style={{ backgroundColor: '#020d0b' }}
           />
           {home && <Dashboard db={db} busy={busy} photos={photos} save={save} open={open}/>}
+          <Intro ready={!!db}/>
         </View>
       </SafeAreaView>
     </SafeAreaProvider>
