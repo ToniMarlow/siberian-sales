@@ -1,0 +1,242 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Siberian · Продажи</title><style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--ink:#f2fcff;--muted:#a3c1ce;--mint:#91ffcd;--line:#a7e4fc34;--deep:#061523}
+body{margin:0;background:var(--deep);color:var(--ink);font:15px system-ui,sans-serif;-webkit-tap-highlight-color:transparent;min-height:100dvh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 90% 7%,#20596a,transparent 53%),radial-gradient(ellipse at 0% 66%,#12415c,transparent 52%),linear-gradient(155deg,#061523,#102942 55%,#0b2b32)}
+header,main{max-width:720px;margin:auto;padding:20px}
+header{display:flex;align-items:center;gap:13px;padding-bottom:4px}
+header p{margin:0;color:var(--mint);font-size:12px;letter-spacing:.07em}
+h1{font-size:26px;letter-spacing:-.045em;margin:2px 0 0}h2{font-size:21px;margin:0 0 16px;letter-spacing:-.025em}
+main{padding-bottom:110px}
+.logo{display:grid;place-items:center;width:48px;height:48px;flex:none;color:var(--mint);border-radius:17px;background:linear-gradient(145deg,#73eee35c,#15415380);border:1px solid var(--line);box-shadow:inset 0 1px 1px #bafdfd6b,0 8px 20px #04121a66}
+.logo svg{width:27px}
+section{border-radius:27px;padding:17px;margin-bottom:13px;background:linear-gradient(145deg,#baf7ff26,#55acd216 48%,#78ffcc12);border:1px solid var(--line);box-shadow:inset 0 1px 1px #ccfdff40,0 14px 34px #010b133b;backdrop-filter:blur(13px);animation:arrive .27s ease-out both}
+section.hero{padding:20px;background:radial-gradient(ellipse at top right,#62ffc33d,transparent 67%),linear-gradient(145deg,#aeebff33,#12436155);border-color:#a3ffdd55}
+.solid section,.solid section.hero{background:#133247;backdrop-filter:none}
+.row{display:flex;align-items:end;gap:9px;flex-wrap:wrap}.row label{flex:1;min-width:105px}
+label{display:grid;gap:6px;font-size:13px;color:var(--muted);min-width:0}
+input,select,button{font:inherit;min-height:46px;border-radius:14px}
+input,select{min-width:0;width:100%;color:var(--ink);background:#061b2ccd;border:1px solid #addff43b;padding:9px;color-scheme:dark}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+button{border:1px solid #cefff59c;background:linear-gradient(145deg,#c3ffe5,#6ef4bc);color:#092c26;padding:9px 14px;font-weight:700;transition:transform .16s,filter .16s;cursor:pointer}
+button:active{transform:scale(.96);filter:brightness(.91)}
+button:disabled{opacity:.5}
+button.light{background:linear-gradient(145deg,#9de9ff23,#74aed90e);color:var(--ink);border-color:#b5edff45}
+.item{margin:13px 0;padding:11px;background:#06192763;border:1px solid #a9e4ff24;border-radius:17px}.item label:first-child{flex:0 0 100%}.item .remove{flex:none;padding:0;width:42px}
+.action{display:flex;gap:8px;margin-top:15px}.action #save{flex:1}
+.muted,footer{color:var(--muted)}footer{font-size:13px;padding:0 6px}
+#saleTotal{margin-left:auto;color:var(--mint);align-self:center}
+#range{font-size:13px;margin:10px 0 0}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
+.totals div{background:#061a2b80;border:1px solid #8accdf2c;padding:11px;border-radius:16px;font-size:13px;color:var(--muted)}
+.totals div:nth-child(3){grid-column:1/-1;background:linear-gradient(135deg,#2f92764d,#102b3e80);border-color:#86ffd854;order:-1}
+.totals strong{display:block;font-size:20px;color:var(--ink);margin-top:3px}
+.totals div:nth-child(3) strong{font-size:28px;color:var(--mint);overflow-wrap:anywhere}
+.hero #export{width:100%}
+#history{display:grid;gap:9px}
+.entry{border:1px solid var(--line);background:#061b2c76;border-radius:16px;padding:12px;overflow-wrap:anywhere}
+.entry-head{display:flex;justify-content:space-between;gap:8px;align-items:start}.entry time,.entry p{color:var(--muted);font-size:13px}.entry p{margin:7px 0}.entry-total{color:var(--mint);font-weight:700}.entry-actions{display:flex;gap:8px;margin-top:10px}.entry-actions button{font-size:13px;min-height:44px}
+nav{position:fixed;z-index:2;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;padding:9px 12px 12px;background:#071b2bef;border-top:1px solid var(--line);backdrop-filter:blur(22px)}
+nav button{width:100%;max-width:210px;min-height:55px;background:transparent;border-color:transparent;color:var(--muted);font-size:12px}
+nav button[aria-selected=true]{background:#8effcd24;border-color:#91ffcd69;color:var(--mint)}nav svg{display:block;width:19px;height:19px;margin:0 auto 4px}
+#message{position:fixed;z-index:3;left:16px;right:16px;bottom:83px;margin:0;padding:12px 14px;background:#104039;border:1px solid #91ffcd75;border-radius:15px;box-shadow:0 8px 25px #0007;pointer-events:none}
+#message:empty{display:none}
+#splash{position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse at center,#174c5a,#061523 68%);display:grid;place-content:center;justify-items:center;gap:12px;pointer-events:none;animation:splash .85s both}
+#splash .logo{width:74px;height:74px;border-radius:23px;animation:pulse .72s ease-out both}
+@keyframes pulse{0%{transform:scale(.78);opacity:0}65%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}@keyframes splash{0%,65%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes arrive{from{opacity:.65;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#splash{display:none}}
+</style>
+<div id="splash" aria-hidden="true"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h5l3-6 4 10 3-5h5"/></svg></span><strong>Siberian · Продажи</strong></div>
+<header><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h5l3-6 4 10 3-5h5"/></svg></span><div><p>SIBERIAN WELLNESS</p><h1>Учёт продаж</h1></div></header>
+<main>
+<div id="screen-journal">
+<section class="hero"><h2>Отчёт по продажам</h2><div class="row"><label>Период<select id="period"><option value="week">Неделя</option><option value="month" selected>Месяц</option><option value="quarter">Квартал</option></select></label><label>Дата внутри периода<input type="date" id="anchor" required></label></div><p class="muted" id="range"></p><div class="totals" id="metrics"></div><button id="export">Скачать Excel</button></section>
+<section><h2>Журнал продаж</h2><div id="history"></div></section>
+</div>
+<div id="screen-sale" hidden><section><h2 id="formTitle">Новая продажа</h2><form id="sale"><div class="row"><label>Дата<input id="saleDate" type="date" required></label><label>Покупатель<input id="customer" maxlength="150" placeholder="Имя или название" required></label></div><div id="items"></div><div class="row"><button type="button" class="light" id="addLine">＋ Товар</button><strong id="saleTotal"></strong></div><div class="action"><button id="save">Сохранить продажу</button><button type="button" class="light" id="cancel" hidden>Отменить</button></div></form></section></div>
+<div id="screen-settings" hidden>
+<section><h2>Каталог товаров</h2><form id="catalogForm"><label>Товар<select id="catalogChoice"></select></label><div class="row" style="margin-top:10px"><label>Название<input id="productName" maxlength="160" required></label><label>Цена, сум<input id="productPrice" type="number" min="0" max="999999999" required></label></div><div class="action"><button>Сохранить товар</button></div></form></section>
+<section><h2>Резервная копия</h2><div class="row"><button id="backup" class="light">Скачать копию</button><button id="restore" class="light">Восстановить</button></div><p class="muted">Журнал хранится на телефоне. Восстановление заменит текущий журнал и каталог.</p></section>
+<section><h2>Оформление</h2><label style="display:flex;align-items:center"><input id="glass" type="checkbox" style="width:22px;min-height:22px" checked>Эффект Liquid Glass</label></section>
+</div>
+<p role="status" id="message"></p></main>
+<nav aria-label="Разделы"><button data-tab="journal" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 15v2m4-6v6m4-9v9"/></svg>Журнал</button><button data-tab="sale" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Продажа</button><button data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m7 2v4m-5 2v4"/></svg>Настройки</button></nav><script>
+'use strict';
+const seeds=[['3D Flex Cube',872000],['Глюкозамин и хондроитин',330000],['PULSE Box',348000],['Омега-3 Ультра',516000],['Морской коллаген · оригинал',600000],['Морской коллаген · ваниль-черника',635000],['МСМ',143000],['MEN’S Box',468000],['Магний мультихелат',172000],['Органик магний',120000],['L-аргинин',217000],['Таурин',103000],['Бальзам «Уян Номо»',61000],['Спортивный гель',163000],['Бальзам «Живокост»',61000]];
+const key='siberian-sales-v1', $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n.toLocaleString('ru-RU')+' сум';
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tashkent',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const displayDate=s=>s.split('-').reverse().join('.');
+const quantity=n=>Number.isInteger(n)&&n>=1&&n<=99999;
+const price=n=>Number.isInteger(n)&&n>=0&&n<=999999999;
+const validText=(s,max)=>typeof s==='string'&&s.trim()&&s.length<=max;
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&dateKey(new Date(s+'T12:00:00'))===s;
+const unique=rows=>new Set(rows.map(r=>r.id)).size===rows.length;
+function valid(data){
+  return data?.version===1&&Array.isArray(data.products)&&data.products.length>0&&Array.isArray(data.sales)
+    &&data.products.every(p=>p&&validText(p.id,100)&&validText(p.name,160)&&price(p.price))&&unique(data.products)
+    &&data.sales.every(s=>s&&validText(s.id,100)&&validDate(s.date)&&validText(s.customer,150)&&Array.isArray(s.lines)&&s.lines.length>0
+      &&s.lines.every(l=>l&&validText(l.productId,100)&&validText(l.name,160)&&price(l.price)&&quantity(l.qty))
+      &&Number.isSafeInteger(amount(s)))&&unique(data.sales);
+}
+function newId(){return Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');}
+let data={version:1,products:seeds.map(([name,price],i)=>({id:'p'+i,name,price})),sales:[]}, editing=null, blocked=false;
+try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(!valid(parsed))throw Error();data=parsed;}}
+catch{blocked=true;$('message').textContent='Не удалось загрузить журнал. Проверьте доступ браузера к хранилищу или восстановите резервную копию.';}
+function persist(next,recovery=false){
+  if(blocked&&!recovery){$('message').textContent='Сохранение недоступно. Восстановите журнал из резервной копии.';return false;}
+  try{localStorage.setItem(key,JSON.stringify(next));data=next;blocked=false;return true;}
+  catch{$('message').textContent='Браузер не сохранил данные. Проверьте доступ к локальному хранилищу.';return false;}
+}
+function amount(s){return s.lines.reduce((a,l)=>a+l.price*l.qty,0);}
+function options(selected,oldName){let list=data.products.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===selected?'selected':'')+'>'+esc(p.name)+'</option>').join('');
+  if(selected&&!data.products.some(p=>p.id===selected))list+='<option selected value="'+esc(selected)+'">'+esc(oldName)+'</option>';
+  return list;
+}
+function addLine(line){
+  const row=document.createElement('div');row.className='row item';row.original=line;
+  row.innerHTML='<label>Товар<select class="product" required><option value="">Выберите товар</option>'+options(line?.productId,line?.name)+'</select></label><label>Количество<input class="qty" type="number" min="1" max="99999" step="1" value="'+(line?.qty??1)+'" required></label><label>Цена за шт., сум<input class="price" type="number" min="0" max="999999999" step="1" value="'+(line?.price??'')+'" required></label><button class="light remove" type="button" aria-label="Убрать товар">×</button>';
+  $('items').append(row);total();
+}
+function lines(){
+  return [...$('items').children].map(r=>{
+    const productId=r.querySelector('.product').value, p=data.products.find(x=>x.id===productId);
+    return {productId,name:r.original?.productId===productId?r.original.name:p?.name??'',qty:r.querySelector('.qty').valueAsNumber,price:r.querySelector('.price').valueAsNumber};
+  });
+}
+function total(){const ls=lines();$('saleTotal').textContent='Итого '+money(ls.reduce((n,l)=>n+(l.price*l.qty||0),0));}
+function resetSale(){editing=null;$('sale').reset();$('items').replaceChildren();$('saleDate').value=today();addLine();$('formTitle').textContent='Новая продажа';$('cancel').hidden=true;}
+$('addLine').onclick=()=>addLine();
+$('items').oninput=total;
+$('items').onchange=e=>{if(e.target.matches('.product')){const row=e.target.closest('.item');row.original=null;row.querySelector('.price').value=data.products.find(p=>p.id===e.target.value)?.price??'';total();}};
+$('items').onclick=e=>{if(e.target.matches('.remove')&&$('items').children.length>1){e.target.closest('.item').remove();total();}};
+$('cancel').onclick=resetSale;
+$('sale').onsubmit=e=>{
+  e.preventDefault();
+  const record={id:editing??newId(),date:$('saleDate').value,customer:$('customer').value.trim(),lines:lines()};
+  if(!validDate(record.date)||!record.customer||!record.lines.every(l=>l.name&&price(l.price)&&quantity(l.qty))||!Number.isSafeInteger(amount(record))){$('message').textContent='Проверьте дату, имя покупателя, количество и цены.';return;}
+  const sales=editing?data.sales.map(s=>s.id===editing?record:s):[...data.sales,record];
+  if(persist({...data,sales})){$('anchor').value=record.date;resetSale();render();showScreen('journal');$('message').textContent='Продажа сохранена.';}
+};
+function bounds(anchor,period){
+  const start=new Date(anchor+'T12:00:00'), end=new Date(start);
+  if(period==='week'){start.setDate(start.getDate()-(start.getDay()+6)%7);end.setTime(+start);end.setDate(end.getDate()+6);}
+  else {start.setDate(1);if(period==='quarter')start.setMonth(Math.floor(start.getMonth()/3)*3);end.setTime(+start);end.setMonth(end.getMonth()+(period==='quarter'?3:1),0);}
+  return [dateKey(start),dateKey(end)];
+}
+function current(){
+  const day=$('anchor').value;if(!validDate(day))return {start:'',end:'',sales:[]};
+  const [start,end]=bounds(day,$('period').value);
+  return {start,end,sales:data.sales.filter(s=>s.date>=start&&s.date<=end).sort((a,b)=>b.date.localeCompare(a.date))};
+}
+function stats(sales){return {orders:sales.length,units:sales.reduce((n,s)=>n+s.lines.reduce((m,l)=>m+l.qty,0),0),revenue:sales.reduce((n,s)=>n+amount(s),0)};}
+function render(){
+  const {start,end,sales}=current(), {orders,units,revenue}=stats(sales);
+  $('export').disabled=!start||blocked;
+  $('range').textContent=start?displayDate(start)+' — '+displayDate(end):'Выберите дату.';
+  $('metrics').innerHTML=[['Продажи',orders],['Товары, шт.',units],['Выручка',money(revenue)]].map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('');
+  $('history').innerHTML=sales.map(s=>'<article class="entry"><div class="entry-head"><strong>'+esc(s.customer)+'</strong><time>'+displayDate(s.date)+'</time></div><p>'+s.lines.map(l=>esc(l.name)+' × '+l.qty+' · '+money(l.price)+'/шт.').join('<br>')+'</p><div class="entry-total">'+money(amount(s))+'</div><div class="entry-actions"><button class="light" data-edit="'+esc(s.id)+'">Править</button><button class="light" data-delete="'+esc(s.id)+'">Удалить</button></div></article>').join('')||'<p class="muted">За этот период продаж нет.</p>';
+}
+$('history').onclick=e=>{
+  const {edit,delete:remove}=e.target.dataset, s=data.sales.find(x=>x.id===(edit??remove));if(!s)return;
+  if(remove){if(confirm('Удалить продажу покупателю «'+s.customer+'»?')&&persist({...data,sales:data.sales.filter(x=>x.id!==remove)})){if(editing===remove)resetSale();render();$('message').textContent='Продажа удалена.';}return;}
+  showScreen('sale');editing=s.id;$('saleDate').value=s.date;$('customer').value=s.customer;$('items').replaceChildren();s.lines.forEach(addLine);$('formTitle').textContent='Редактирование продажи';$('cancel').hidden=false;$('formTitle').scrollIntoView({block:'start'});$('customer').focus();
+};
+$('period').onchange=render;$('anchor').oninput=render;
+function refreshCatalog(){
+  $('catalogChoice').innerHTML='<option value="">＋ Новый товар</option>'+options();
+  for(const row of $('items').children){const select=row.querySelector('.product');select.innerHTML='<option value="">Выберите товар</option>'+options(select.value,row.original?.name);}
+  $('catalogChoice').onchange();
+}
+$('catalogChoice').onchange=()=>{const p=data.products.find(p=>p.id===$('catalogChoice').value);$('productName').value=p?.name??'';$('productPrice').value=p?.price??'';};
+$('catalogForm').onsubmit=e=>{
+  e.preventDefault();const id=$('catalogChoice').value,name=$('productName').value.trim(),value=$('productPrice').valueAsNumber;
+  if(!name||!price(value))return;
+  const product={id:id||newId(),name,price:value};
+  if(persist({...data,products:id?data.products.map(p=>p.id===id?product:p):[...data.products,product]})){refreshCatalog();$('message').textContent='Товар сохранён.';}
+};
+async function download(name,content,type){
+  try{
+    const bytes=new Uint8Array(await new Blob([content],{type}).arrayBuffer());
+    let binary='';
+    for(let offset=0;offset<bytes.length;offset+=8192)binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
+    AndroidFiles.save(name,type,btoa(binary));
+  }catch{$('message').textContent='Не удалось подготовить файл.';}
+}
+$('backup').onclick=()=>{if(!blocked)download('siberian-backup-'+today()+'.json',JSON.stringify(data,null,2),'application/json');};
+$('restore').onclick=()=>AndroidFiles.restore();
+function restoreBackup(text){
+  let copy;
+  try{copy=JSON.parse(text);if(!valid(copy))throw Error();}
+  catch{$('message').textContent='Файл резервной копии повреждён или имеет другой формат.';return;}
+  if(confirm('Заменить текущие продажи и каталог данными из копии?')&&persist(copy,true)){
+    resetSale();refreshCatalog();render();showScreen('journal');$('message').textContent='Резервная копия восстановлена.';
+  }
+}
+function xml(v){return esc(String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'')).replaceAll('&#39;','&apos;');}
+function sheet(rows,widths){
+  const columns=widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('');
+  const content=rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,j)=>{
+    const cell=String.fromCharCode(65+j)+(i+1);
+    return typeof v==='number'?'<c r="'+cell+'"><v>'+v+'</v></c>':'<c r="'+cell+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>';
+  }).join('')+'</row>').join('');
+  return '<worksheet xmlns="'+mainNS+'"><cols>'+columns+'</cols><sheetData>'+content+'</sheetData></worksheet>';
+}
+const mainNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const officeNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const packageNS='http://schemas.openxmlformats.org/package/2006/relationships';
+function zip(files){
+  const enc=new TextEncoder(),chunks=[],central=[];let offset=0,centralSize=0;
+  const header=(size,fields)=>{const b=new Uint8Array(size),v=new DataView(b.buffer);for(const [pos,n,width] of fields){if(width===4)v.setUint32(pos,n,true);else v.setUint16(pos,n,true);}return b;};
+  for(const [path,source] of Object.entries(files)){
+    const name=enc.encode(path),body=enc.encode(source);let crc=-1;
+    for(const b of body){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+    crc=(~crc)>>>0;
+    const h=header(30,[[0,0x04034b50,4],[4,20],[12,33],[14,crc,4],[18,body.length,4],[22,body.length,4],[26,name.length]]);
+    const c=header(46,[[0,0x02014b50,4],[4,20],[6,20],[14,33],[16,crc,4],[20,body.length,4],[24,body.length,4],[28,name.length],[42,offset,4]]);
+    chunks.push(h,name,body);central.push(c,name);offset+=h.length+name.length+body.length;centralSize+=c.length+name.length;
+  }
+  const count=Object.keys(files).length;
+  return new Blob([...chunks,...central,header(22,[[0,0x06054b50,4],[8,count],[10,count],[12,centralSize,4],[16,offset,4]])]);
+}
+function workbook(start,end,sales){
+  const {orders,units,revenue}=stats(sales);
+  const details=[['№ продажи','Дата','Покупатель','Товар','Количество','Цена за шт., сум','Сумма позиции, сум'],...sales.flatMap((s,i)=>s.lines.map(l=>[i+1,displayDate(s.date),s.customer,l.name,l.qty,l.price,l.qty*l.price]))];
+  const summary=[['Показатель','Значение'],['Начало периода',displayDate(start)],['Конец периода',displayDate(end)],['Продаж',orders],['Товаров, шт.',units],['Выручка, сум',revenue]];
+  const names=['Итоги','Продажи'];
+  const override=(part,type)=>'<Override PartName="/xl/'+part+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+type+'+xml"/>';
+  const rel=(id,type,target)=>'<Relationship Id="rId'+id+'" Type="'+officeNS+'/'+type+'" Target="'+target+'"/>';
+  const rels=content=>'<Relationships xmlns="'+packageNS+'">'+content+'</Relationships>';
+  return zip({
+    '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+override('workbook.xml','sheet.main')+override('worksheets/sheet1.xml','worksheet')+override('worksheets/sheet2.xml','worksheet')+'</Types>',
+    '_rels/.rels':rels(rel(1,'officeDocument','xl/workbook.xml')),
+    'xl/workbook.xml':'<workbook xmlns="'+mainNS+'" xmlns:r="'+officeNS+'"><sheets>'+names.map((n,i)=>'<sheet name="'+n+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':rels(names.map((_,i)=>rel(i+1,'worksheet','worksheets/sheet'+(i+1)+'.xml')).join('')),
+    'xl/worksheets/sheet1.xml':sheet(summary,[24,20]),'xl/worksheets/sheet2.xml':sheet(details,[14,16,30,44,15,20,23])
+  });
+}
+$('export').onclick=()=>{const {start,end,sales}=current();if(start)download('sales_'+start+'_'+end+'.xlsx',workbook(start,end,sales),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');};
+function showScreen(name){
+  document.querySelectorAll('[data-tab]').forEach(tab=>{
+    const active=tab.dataset.tab===name;
+    $('screen-'+tab.dataset.tab).hidden=!active;
+    tab.setAttribute('aria-selected',String(active));
+  });
+  window.scrollTo(0,0);
+}
+document.querySelector('nav').onclick=e=>{
+  const tab=e.target.closest('[data-tab]');
+  if(tab)showScreen(tab.dataset.tab);
+};
+const notice=new MutationObserver(()=>{
+  clearTimeout(notice.timer);
+  if($('message').textContent)notice.timer=setTimeout(()=>$('message').textContent='',4500);
+});
+notice.observe($('message'),{childList:true});
+$('glass').checked=localStorage.getItem('sales-glass')!=='off';
+function applyGlass(){document.body.classList.toggle('solid',!$('glass').checked);}
+$('glass').onchange=()=>{applyGlass();localStorage.setItem('sales-glass',$('glass').checked?'on':'off');};
+applyGlass();
+resetSale();refreshCatalog();$('anchor').value=today();render();
+</script></html>
