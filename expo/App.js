@@ -15,7 +15,7 @@ const origin = 'https://sales.internal.invalid/';
 const jpegPrefix = 'data:image/jpeg;base64,';
 const photoHost = 'static.siberianhealth.com';
 const shopHost = 'uz.siberianhealth.com';
-const source = { html: salesHtml, baseUrl: origin };
+const source = { html: salesHtml.replace('</style>', 'nav,[data-edit],[data-delete]{display:none!important}</style>'), baseUrl: origin };
 const permittedExport = /^(?:sales_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.xlsx|siberian-backup-\d{4}-\d{2}-\d{2}\.json)$/;
 
 async function loadPhoto(address, id) {
@@ -37,16 +37,27 @@ async function loadPhoto(address, id) {
 
 export default function App() {
   const [home,setHome]=React.useState(true);
-  const [rows,setRows]=React.useState(null);
+  const [db,setDb]=React.useState(null);
+  const [photos,setPhotos]=React.useState({});
+  const pending=useRef(null);
+  const [busy,lock]=React.useState(false);
+  function save(next,done){
+    if(pending.current)return;
+    pending.current={next,done};
+    lock(true);
+    web.current.injectJavaScript(`(function(){
+      let ok=false;
+      try{
+        const next=JSON.parse(${JSON.stringify(JSON.stringify(next))});
+        ok=valid(next)&&persist(next);
+        if(ok) {resetSale();refreshCatalog();render()}
+      }finally{window.ReactNativeWebView.postMessage(JSON.stringify({action:'saved',ok}))}
+    })();true;`);
+  }
   function refreshHome(){
     web.current?.injectJavaScript(`(function(){
-      try {
-        if (blocked) throw Error();
-        const rows=data.sales.map(s=>[s.date,amount(s),s.payment==='debt']);
-        window.ReactNativeWebView.postMessage(JSON.stringify({action:'overview',rows}));
-      } catch {
-        window.ReactNativeWebView.postMessage(JSON.stringify({action:'overview',rows:null}));
-      }
+      window.ReactNativeWebView.postMessage(JSON.stringify({action:'overview',db:blocked?null:data}));
+      for(const [id,uri] of Object.entries(productPhotos))window.ReactNativeWebView.postMessage(JSON.stringify({action:'image',id,uri}));
     })();true;`);
   }
   function open(tab){
@@ -88,6 +99,7 @@ export default function App() {
             file.delete();
             throw Error('Invalid photo');
           }
+          setPhotos(p=>({...p,[id]:file.uri}));
           js('acceptProductPhoto', id, type === 'jpeg' ? jpegPrefix + body : 'data:image/' + type + ';base64,' + body);
         } catch {
           failures++;
@@ -130,8 +142,16 @@ export default function App() {
     try {
       data = JSON.parse(event.nativeEvent.data);
       if(data.action==='overview'){
-        setRows(data.rows);
+        setDb(data.db);
         setHome(true);
+      } else if(data.action==='image'){
+        setPhotos(p=>({...p,[data.id]:data.uri}));
+      } else if(data.action==='saved'){
+        const task=pending.current;
+        pending.current=null;
+        lock(false);
+        if(data.ok&&task){setDb(task.next);task.done?.()}
+        else Alert.alert('Запись не сохранена','Проверьте данные и свободное место.');
       } else if (data.action === 'syncPhotos') {
         await syncPhotos();
       } else if (data.action === 'update') {
@@ -178,7 +198,7 @@ export default function App() {
             setSupportMultipleWindows={false}
             style={{ backgroundColor: '#061523' }}
           />
-          {home && <Dashboard rows={rows} open={open}/>}
+          {home && <Dashboard db={db} busy={busy} photos={photos} save={save} open={open}/>}
         </View>
       </SafeAreaView>
     </SafeAreaProvider>
