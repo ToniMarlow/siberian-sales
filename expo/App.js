@@ -1,3 +1,5 @@
+import ribbons from './ribbons';
+import {Image,AccessibilityInfo} from 'react-native';
 import Dashboard from './Dashboard';
 import {Pressable, Text} from 'react-native';
 import React, { useEffect, useRef } from 'react';
@@ -36,18 +38,35 @@ async function loadPhoto(address, id) {
 }
 
 function Intro({ready}){
- const motion=useRef(new Animated.Value(0)).current;
- const opacity=useRef(new Animated.Value(1)).current;
+ const time=useRef(new Animated.Value(0)).current;
+ const fade=useRef(new Animated.Value(1)).current;
  const [done,finish]=React.useState(false);
- useEffect(()=>{const a=Animated.timing(motion,{toValue:1,duration:680,useNativeDriver:true});a.start();return ()=>a.stop()},[]);
- useEffect(()=>{const t=setTimeout(()=>Animated.timing(opacity,{toValue:0,duration:220,useNativeDriver:true}).start(({finished})=>finished&&finish(true)),ready?700:4500);return ()=>clearTimeout(t)},[ready]);
+ const [played,complete]=React.useState(false);
+ useEffect(()=>{
+  let live=true;
+  const anim=Animated.timing(time,{toValue:1,duration:1080,useNativeDriver:true});
+  AccessibilityInfo.isReduceMotionEnabled().catch(()=>false).then(reduce=>{
+   if(!live)return;
+   if(reduce){time.setValue(1);complete(true)}
+   else anim.start(({finished})=>{if(live&&finished)complete(true)});
+  });
+  const timer=setTimeout(()=>finish(true),4500);
+  return ()=>{live=false;clearTimeout(timer);anim.stop()};
+ },[time]);
+ useEffect(()=>{
+  if(!ready||!played)return;
+  const anim=Animated.timing(fade,{toValue:0,duration:230,useNativeDriver:true});
+  anim.start(({finished})=>{if(finished)finish(true)});
+  return ()=>anim.stop();
+ },[ready,played,fade]);
  if(done)return null;
- return <Animated.View style={{position:'absolute',inset:0,backgroundColor:'#020d0b',alignItems:'center',justifyContent:'center',opacity}}>
- <Animated.View style={{alignItems:'center',opacity:motion,transform:[{scale:motion.interpolate({inputRange:[0,0.8,1],outputRange:[0.74,1.04,1]})}]}}>
- <View style={{backgroundColor:'#113b34',borderRadius:29,borderColor:'#85f9d9',borderWidth:1,width:92,height:92,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
- <Text style={{color:'#86ffda',fontSize:35,fontWeight:'800',letterSpacing:-2}}>SW</Text>
- <Animated.View style={{position:'absolute',width:16,height:140,backgroundColor:'#ffffff33',transform:[{translateX:motion.interpolate({inputRange:[0,1],outputRange:[-80,80]})},{rotate:'22deg'}]}}/>
- </View><Text style={{color:'white',fontWeight:'700',fontSize:24,marginTop:18}}>Siberian Sales</Text></Animated.View></Animated.View>
+ const tween=(start,end,a,b)=>time.interpolate({inputRange:[start,end],outputRange:[a,b],extrapolate:'clamp'});
+ return <Animated.View style={{position:'absolute',inset:0,backgroundColor:'#020d0b',experimental_backgroundImage:'linear-gradient(155deg, #010807 12%, #08322c 48%, #031210 70%, #010807 100%)',alignItems:'center',justifyContent:'center',opacity:fade}}>
+ <View style={{width:204,height:204}}>
+ {ribbons.map((source,i)=><Animated.Image key={i} source={source} fadeDuration={0} style={{position:'absolute',width:204,height:204,opacity:tween(i*.13,i*.13+.35,0,1),transform:[{translateX:tween(i*.13,i*.13+.42,[32,-24,-32][i],0)},{translateY:tween(i*.13,i*.13+.42,[14,0,-14][i],0)}]}}/>)}
+ </View>
+ <Animated.Text style={{opacity:tween(.49,.87,0,1),transform:[{translateY:tween(.49,.9,10,0)}],color:'#f1fffc',fontWeight:'700',letterSpacing:-.7,fontSize:28,marginTop:-30}}>Siberian Sales</Animated.Text>
+ </Animated.View>
 }
 export default function App() {
   const [home,setHome]=React.useState(true);
