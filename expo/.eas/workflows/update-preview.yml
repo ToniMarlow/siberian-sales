@@ -1,0 +1,11 @@
+name: Publish Android preview update
+on:
+  workflow_dispatch: {}
+jobs:
+  preview:
+    type: update
+    environment: preview
+    params:
+      platform: android
+      channel: preview
+      message: Initial Siberian Sales preview update
