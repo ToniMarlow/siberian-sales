@@ -2,7 +2,30 @@ import React,{useState,useEffect,useRef} from 'react';
 import {Animated,Pressable,Text,View,TextInput,Image,ScrollView,Alert,BackHandler,KeyboardAvoidingView} from 'react-native';
 import {stock,total,owing,checkout,overview} from './ledger';
 const money=n=>n==null?'Нет себестоимости':String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' сум';
-const glass={backgroundColor:'#112e2888',borderWidth:1,borderColor:'#a6ffdf44',borderTopColor:'#dcfff4aa',borderRadius:24,padding:16,gap:10};
+const glass={backgroundColor:'#071b18',experimental_backgroundImage:'linear-gradient(145deg, #203b36 0%, #091916 36%, #041411 69%, #104338 100%)',borderWidth:0.8,borderColor:'#99cfc14d',borderTopColor:'#cefff3aa',borderRadius:21,padding:15,gap:7};
+function Glyph({id,c}){
+ const box=(left,top,width,height,borderRadius=1,rotate=0,fill=false)=><View key={left+','+top} style={{position:'absolute',left,top,width,height,borderRadius,transform:[{rotate:rotate+'deg'}],borderColor:c,borderWidth:fill?0:1.7,backgroundColor:fill?c:'transparent'}}/>;
+ const line=(x,y,w,r=0)=>box(x,y,w,2,1,r,true);
+ return <View style={{width:26,height:26}}>{[
+ [line(1,7,14,-40),line(11,7,14,40),line(-1,16,12,90),line(15,16,12,90),line(4,22,6),line(16,22,6),box(9,15,8,9,2)],
+ [box(2,2,9,9,3),box(15,2,9,9,3),box(2,15,9,9,3),box(15,15,9,9,3)],
+ [line(3,12,20),line(3.1,12,20,90)],
+ [box(4,3,9,9,5),box(0,14,17,10,6),box(16,5,7,7,4),box(18,15,8,8,4)],
+ [box(8,2,10,10,5),box(3,15,20,9,5)]
+ ][id]}</View>
+}
+function Chart({values,accent}){
+ const [width,measure]=useState(0);
+ const max=Math.max(1,...values);
+ const step=width/Math.max(1,values.length-1);
+ return <View accessible accessibilityLabel="Выручка по дням" onLayout={e=>measure(e.nativeEvent.layout.width)} style={{height:84,marginHorizontal:4}}>
+ {width>0&&values.map((v,i)=>{
+ const y=78-71*v/max,dy=71*(v-(values[i+1]??v))/max;
+ const len=Math.hypot(step,dy);
+ return i===values.length-1?<View key={i} style={{position:'absolute',top:y-4,left:i*step-4,width:9,height:9,borderRadius:5,backgroundColor:accent}}/>:<View key={i} style={{position:'absolute',top:y+dy/2-1.3,left:i*step+(step-len)/2,height:2.6,width:len+1,borderRadius:2,backgroundColor:accent,transform:[{rotate:Math.atan2(dy,step)+'rad'}]}}/>
+ })}
+ </View>
+}
 const row={flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6,flexWrap:'wrap'};
 function T({children,s=16,color='white'}){return <Text style={{color,fontWeight:s>18?'700':'500',fontSize:s}}>{children}</Text>}
 function Field({v,set,label,type='default'}){return <TextInput style={{...glass,color:'white',fontSize:17}} placeholderTextColor="#abbdb8" placeholder={label} accessibilityLabel={label} keyboardType={type} value={v} onChangeText={set}/>}
@@ -35,19 +58,20 @@ export default function Dashboard({db,photos,save,open,busy}) {
    const avg=sign<0?prev.cost:Math.round(((prev?.qty||0)*(prev?.cost||0)+qty*cost)/((prev?.qty||0)+Number(qty)));
    save({...db,moves:[...(db.moves||[]),{id:item,date:date(),qty:sign*qty,cost:avg,price:sign>0?Number(cost):avg}]},()=>{count('');price('');pick('')});
  }
- return <KeyboardAvoidingView behavior="height" style={{position:'absolute',inset:0,backgroundColor:'#020c0a',padding:14}}>
- <View style={{position:'absolute',bottom:-160,left:-120,width:600,height:380,borderRadius:250,backgroundColor:accent+'0b',borderTopColor:accent+'55',borderTopWidth:1,transform:[{rotate:'-16deg'}]}}/>
- <View style={row}>{page>0&&btn('‹ Назад',back)}<T s={28}>{names[page]}</T>{page===0&&btn('Склад',()=>go(5))}</View>
+ return <KeyboardAvoidingView behavior="height" style={{position:'absolute',inset:0,backgroundColor:'#020c0a',paddingHorizontal:17,paddingVertical:10,experimental_backgroundImage:'linear-gradient(162deg, #010504 45%, #001e19 72%, #034436 79%, #01100d 84%, #010605 100%)'}}>
+
+ <View style={row}>{page>0&&btn('‹ Назад',back)}<T s={29}>{names[page]}</T>{page===0&&<Pressable onPress={()=>go(5)} style={{padding:12}}><T color={accent}>Склад  ›</T></Pressable>}</View>
  <ScrollView key={page} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingVertical:16}}>
  <Animated.View style={{gap:14,opacity:fade,transform:[{translateY:fade.interpolate({inputRange:[0,1],outputRange:[9,0]})}]}}>
  {page===0&&<>
- <View style={row}>{['День','Неделя','Месяц'].map((v,i)=>btn(v,()=>select(i),i===period))}</View>
+ <View style={{flexDirection:'row',borderBottomWidth:1,borderColor:'#ffffff28'}}>{['День','Неделя','Месяц'].map((v,i)=><Pressable key={v} onPress={()=>select(i)} style={{flex:1,alignItems:'center',paddingVertical:11,borderBottomWidth:2,borderColor:period===i?accent:'transparent'}}><T color={period===i?'white':'#a5b5b1'}>{v}</T></Pressable>)}</View>
  <View style={glass}><T>Выручка</T><T s={30}>{money(stats.revenue)}</T>
- <View style={{...row,flexWrap:'nowrap',alignItems:'flex-end',height:110,gap:3,justifyContent:'center'}}>{stats.values.map((v,i)=><View key={i} style={{flex:1,maxWidth:36,height:Math.max(2,v/max*107),backgroundColor:v?accent:'#34534b',borderRadius:7}}/>)}</View>
- <T color="#b0c7be">Продажи по дням</T></View>
- {labels.map((l,i)=>hidden.includes(i)?null:<Pressable key={l} style={glass} onPress={()=>i===0?open('journal'):go(i===1?8:3)}><T>{l}</T><T s={22}>{money([stats.profit,stats.expenses,stats.debt][i])}</T></Pressable>)}
+ {stats.revenue>0?(period===0?<T color={accent}>Продаж сегодня · {db.sales.filter(s=>s.date===date()).length}</T>:<Chart values={stats.values} accent={accent}/>):<View style={row}><T color="#b3c7c1">Пока нет продаж</T><Pressable onPress={()=>go(1)} style={{paddingVertical:12}}><T color={accent}>К товарам  →</T></Pressable></View>}</View>
+
+ <View style={{flexDirection:'row',gap:10}}>{labels.slice(0,2).map((v,i)=>hidden.includes(i)?null:<Pressable key={v} style={{...glass,flex:1,padding:13}} onPress={()=>i?go(8):open('journal')}><T color="#c5d8d1">{v}</T><Text adjustsFontSizeToFit numberOfLines={1} style={{fontSize:21,fontWeight:'700',color:'white'}}>{money(i?stats.expenses:stats.profit)}</Text></Pressable>)}</View>
+ {!hidden.includes(2)&&<Pressable onPress={()=>go(3)} style={{...glass,...row}}><View style={{gap:4}}><T color="#c5d8d1">Долги клиентов</T><T s={22}>{money(stats.debt)}</T></View><T s={23} color={accent}>›</T></Pressable>}
  {low.map(p=><Pressable key={p.id} onPress={()=>{pick(p.id);go(5)}}><T color="#ffcc78">●  {p.name} · осталось {stock(db,p.id).qty} шт.</T></Pressable>)}
- {btn('Журнал и Excel',()=>open('journal'))}</>}
+ <Pressable onPress={()=>open('journal')} style={{...row,padding:10}}><T>Журнал и отчёты Excel</T><T color={accent}>↗</T></Pressable></>}
  {page===1&&<><Field v={q} set={search} label="Поиск товара"/><View style={row}>{products.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())).map(p=><View key={p.id} style={{width:'48%',gap:8,marginBottom:16}}>{photo(p,145)}<T>{p.name}</T><T color={accent}>{money(p.price)}</T>{cart[p.id]?control(p):btn('+ В корзину',()=>set({...cart,[p.id]:1}))}</View>)}</View></>}
  {[2,6,7].includes(page)&&<View style={row}>{[2,6,7].map((v,i)=><T key={v} color={page===v?accent:'#99aba4'}>{i+1} · {names[v]}</T>)}</View>}
  {page===2&&(basket.length?<>{basket.map(p=><View key={p.id} style={glass}><T s={18}>{p.name}</T><T>{money(p.price*cart[p.id])}</T><View style={row}>{control(p)}{btn('Удалить',()=>set({...cart,[p.id]:0}))}</View></View>)}{btn('Очистить корзину',()=>set({}))}<T s={23}>Итого · {money(sum)}</T>{btn('Далее',()=>go(6),true)}</>:btn('Выбрать товары',()=>go(1),true))}
@@ -67,6 +91,6 @@ export default function Dashboard({db,photos,save,open,busy}) {
  {(db.expenses||[]).slice().reverse().map((e,i)=><T key={i}>{e.date} · {e.note} · {money(e.value)}</T>)}</>}
  </Animated.View></ScrollView>
  {page===1&&basket.length>0&&btn('Корзина · '+money(sum),()=>go(2),true)}
- {![6,7].includes(page)&&<View style={{...glass,...row,padding:4,borderRadius:32,gap:1}}>{['Дом','Товары','＋','Люди','Ещё'].map((v,i)=>btn(v,()=>go(i),page===i))}</View>}
+ {![6,7].includes(page)&&<View style={{...glass,flexDirection:'row',padding:5,borderRadius:36,marginTop:6}}>{names.slice(0,5).map((v,i)=><Pressable key={v} accessibilityRole="tab" accessibilityLabel={v} accessibilityState={{selected:page===i}} onPress={()=>go(i)} style={({pressed})=>({flex:1,alignItems:'center',justifyContent:'center',opacity:pressed?0.5:1})}><View style={{width:46,height:46,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:i===2?accent:page===i?accent+'22':'transparent'}}><Glyph id={i} c={i===2?'#031911':page===i?accent:'#ebf6f3'}/></View></Pressable>)}</View>}
  </KeyboardAvoidingView>
 }
