@@ -19,7 +19,7 @@
     "react-native-webview": "13.16.0"
   },
   "resolutions": {
-    "@babel/core": "7.29.0",
-    "@babel/helpers": "7.29.0"
+    "@babel/core": ">=7.28.0 <7.29.20",
+    "@babel/helpers": ">=7.28.0 <7.29.20"
   }
 }
