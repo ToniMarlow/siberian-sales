@@ -16,15 +16,19 @@ jobs:
         run: npx expo export --platform android
       - name: Configure Expo Update
         run: |
-          CI=1 npx --yes eas-cli@latest build:configure --platform android --non-interactive
-          CI=1 npx --yes eas-cli@latest update:configure --platform android --non-interactive
+          CI=1 npx --yes eas-cli@latest build:configure --platform android
+          CI=1 npx --yes eas-cli@latest update:configure --platform android
+      - name: Show generated build configuration
+        if: ${{ always() }}
+        run: |
+          node -e 'const fs=require("fs");for(const file of ["app.json","eas.json","package.json"])if(fs.existsSync(file))console.log(file,JSON.stringify(JSON.parse(fs.readFileSync(file))))'
       - uses: eas/upload_artifact
         if: ${{ always() }}
         with:
           type: other
           name: expo-configuration
           path: |
-            app.json
-            eas.json
-            package.json
-            package-lock.json
+            expo/app.json
+            expo/eas.json
+            expo/package.json
+            expo/package-lock.json
