@@ -51,7 +51,7 @@ function Chart({values,accent}){
  const [width,measure]=useState(0);
  const min=Math.min(0,...values),max=Math.max(1,Math.max(0,...values)-min);
  const step=width/Math.max(1,values.length-1);
- return <View accessible accessibilityLabel="Суммы по дням" onLayout={e=>measure(e.nativeEvent.layout.width)} style={{height:84,marginHorizontal:4}}>
+ return <View accessible accessibilityLabel="Суммы по дням" onLayout={e=>measure(e.nativeEvent.layout.width)} style={{height:84,marginHorizontal:0}}>
  {width>0&&values.map((v,i)=>{
  const y=78-71*(v-min)/max,dy=71*(v-(values[i+1]??v))/max;
  const len=Math.hypot(step,dy);
@@ -68,21 +68,26 @@ export default function Dashboard({db,photos,save,open,busy}) {
  const [name,customer]=useState(''),[phone,number]=useState(''),[payment,pay]=useState('cash');
  const [item,pick]=useState(''),[qty,count]=useState(''),[cost,price]=useState(''),[note,write]=useState(''),[value,amount]=useState('');
  const [part,edit]=useState({}),fade=useRef(new Animated.Value(0)).current;
- const back=()=>go(({6:2,7:6,5:4,8:4,2:1})[page]??0);
- useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(!page)return false;back();return true});return ()=>sub.remove()},[page]);
+ const [focus,setFocus]=useState({});
+ function journal(f){setFocus(f);go(10)}
+ const day=d=>journal({mode:0,offset:Math.round((Date.parse(d)-Date.parse(date()))/86400000)});
+ const back=()=>{if(page===10&&focus.from){go(focus.from);return}go(({6:2,7:6,5:4,8:4,2:1})[page]??0)};
+ useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',()=>{if(!page)return false;back();return true});return ()=>sub.remove()},[page,focus]);
  useEffect(()=>{fade.setValue(0);const a=Animated.timing(fade,{toValue:1,duration:185,useNativeDriver:true});a.start();return ()=>a.stop()},[page,period]);
  if(!db)return <View style={{position:'absolute',inset:0,backgroundColor:'#020d09',justifyContent:'center',padding:30}}><Pressable onPress={()=>open('settings')}><T>Открыть настройки и резервные копии</T></Pressable></View>;
  const accent=db.accent||'#84ffda',hidden=db.hidden||[];
  const btn=(label,fn,on=false,key=label)=><Pressable key={key} disabled={busy} accessibilityRole="button" onPress={()=>{try{fn()}catch(e){Alert.alert('Проверьте данные',e.message)}}} style={({pressed})=>({paddingVertical:13,paddingHorizontal:11,borderRadius:28,backgroundColor:on?accent:'#ffffff0d',opacity:pressed||busy?0.6:1,transform:[{scale:pressed?0.95:1}]})}><Text style={{textAlign:'center',fontSize:16,fontWeight:'600',color:on?'#021810':accent}}>{label}</Text></Pressable>;
  const date=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
  const stats=overview(db,period),max=Math.max(...stats.values,1);
+ const first=rangeFor(period,0)[0],dates=stats.values.map((_,i)=>new Date(Date.parse(first)+86400000*i).toISOString().slice(0,10));
+ const current=db.sales.filter(s=>s.date>=first&&s.date<=dates.at(-1));
  const products=db.products, basket=products.filter(p=>cart[p.id]>0),sum=basket.reduce((a,p)=>a+p.price*cart[p.id],0);
  const low=products.filter(p=>(stock(db,p.id)?.qty??Infinity)<=2);
  const photo=(p,size)=><View style={{width:'100%',height:size,backgroundColor:'#f5f7f6',borderRadius:20,overflow:'hidden',justifyContent:'center'}}>{photos[p.id]?<Image resizeMode="contain" style={{width:'100%',height:'96%'}} source={{uri:photos[p.id]}}/>:<Text style={{textAlign:'center',fontSize:22}}>SW</Text>}</View>;
  const control=p=><View style={row}>{btn('−',()=>set({...cart,[p.id]:cart[p.id]-1}))}<T>{cart[p.id]}</T>{btn('+',()=>set({...cart,[p.id]:cart[p.id]+1}),true)}</View>;
  const labels=['Прибыль','Расходы','Долги клиентов'];
  const clients=new Map();
- for(const s of db.sales){const id=s.phone?.replace(/\D/g,'')||s.customer;if(!clients.has(id))clients.set(id,[]);clients.get(id).push(s)}
+ for(const s of db.sales){if(page===3&&focus.debts&&owing(s)<=0)continue;const id=s.phone?.replace(/\D/g,'')||s.customer;if(!clients.has(id))clients.set(id,[]);clients.get(id).push(s)}
  function move(sign){
    const prev=stock(db,item);
    if(!/^\d{1,6}$/.test(qty)||+qty<1||!item)throw Error('Укажите товар и количество');
@@ -96,25 +101,25 @@ export default function Dashboard({db,photos,save,open,busy}) {
  <View style={row}>{page>=5&&btn('‹ Назад',back)}<T s={29}>{names[page]}</T>{page===0&&<Pressable onPress={()=>go(5)} style={{padding:12}}><T color={accent}>Склад  ›</T></Pressable>}</View>
  <ScrollView key={page} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingVertical:16}}>
  <Animated.View style={{gap:14,opacity:fade,transform:[{translateY:fade.interpolate({inputRange:[0,1],outputRange:[9,0]})}]}}>
- {(page===9||page===10)&&<Reports key={page} db={db} save={save} open={open} period={period} profit={page===9} accent={accent} btn={btn}/>}
+ {(page===9||page===10)&&<Reports focus={focus} jump={journal} day={day} key={page} db={db} save={save} open={open} period={period} profit={page===9} accent={accent} btn={btn}/>}
  {page===0&&<>
  <View style={{flexDirection:'row',borderBottomWidth:1,borderColor:'#ffffff28'}}>{['День','Неделя','Месяц'].map((v,i)=><Pressable key={v} onPress={()=>select(i)} style={{flex:1,alignItems:'center',paddingVertical:11,borderBottomWidth:2,borderColor:period===i?accent:'transparent'}}><T color={period===i?'white':'#a5b5b1'}>{v}</T></Pressable>)}</View>
  <View style={glass}><T>Выручка</T><T s={30}>{money(stats.revenue)}</T>
- {stats.revenue>0?(period===0?<T color={accent}>Продаж сегодня · {db.sales.filter(s=>s.date===date()).length}</T>:<Chart values={stats.values} accent={accent}/>):<View style={row}><T color="#b3c7c1">Пока нет продаж</T><Pressable onPress={()=>go(1)} style={{paddingVertical:12}}><T color={accent}>К товарам  →</T></Pressable></View>}</View>
+ {current.length?<Trends key={period} dates={dates} values={stats.values} accent={accent} jump={day}/>:<View style={row}><T color="#b3c7c1">Пока нет продаж</T><Pressable onPress={()=>go(1)} style={{paddingVertical:12}}><T color={accent}>К товарам  →</T></Pressable></View>}</View>
 
  <View style={{flexDirection:'row',gap:10}}>{labels.slice(0,2).map((v,i)=>hidden.includes(i)?null:<Pressable key={v} style={{...glass,flex:1,padding:13}} onPress={()=>i?go(8):go(9)}><T color="#c5d8d1">{v}</T><Text adjustsFontSizeToFit numberOfLines={1} style={{fontSize:21,fontWeight:'700',color:'white'}}>{money(i?stats.expenses:stats.profit)}</Text></Pressable>)}</View>
- {!hidden.includes(2)&&<Pressable onPress={()=>go(3)} style={{...glass,...row}}><View style={{gap:4}}><T color="#c5d8d1">Долги клиентов</T><T s={22}>{money(stats.debt)}</T></View><T s={23} color={accent}>›</T></Pressable>}
+ {!hidden.includes(2)&&<Pressable onPress={()=>{setFocus({debts:true});go(3)}} style={{...glass,...row}}><View style={{gap:4}}><T color="#c5d8d1">Долги клиентов</T><T s={22}>{money(stats.debt)}</T></View><T s={23} color={accent}>›</T></Pressable>}
  {low.map(p=><Pressable key={p.id} onPress={()=>{pick(p.id);go(5)}}><T color="#ffcc78">●  {p.name} · осталось {stock(db,p.id).qty} шт.</T></Pressable>)}
- <Pressable onPress={()=>go(10)} style={{...row,padding:10}}><T>Журнал и отчёты Excel</T><T color={accent}>›</T></Pressable></>}
- {page===1&&<><Field v={q} set={search} label="Поиск товара"/><View style={row}>{products.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())).map(p=><View key={p.id} style={{width:'48%',gap:8,marginBottom:16}}>{photo(p,145)}<T>{p.name}</T><T color={accent}>{money(p.price)}</T>{cart[p.id]?control(p):btn('+ В корзину',()=>set({...cart,[p.id]:1}))}</View>)}</View></>}
+ <Pressable onPress={()=>journal({})} style={{...row,padding:10}}><T>Журнал и отчёты Excel</T><T color={accent}>›</T></Pressable><Payments sales={current} jump={method=>journal({method})}/></>}
+ {page===1&&<><Field v={q} set={search} label="Поиск товара"/><View style={row}>{products.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())).map(p=><View key={p.id} style={{width:'48%',gap:8,marginBottom:16}}><Pressable accessibilityLabel={'Статистика · '+p.name} onPress={()=>journal({mode:4,product:p,from:1})}>{photo(p,145)}<T>{p.name} ›</T></Pressable><T color={accent}>{money(p.price)}</T>{cart[p.id]?control(p):btn('+ В корзину',()=>set({...cart,[p.id]:1}))}</View>)}</View></>}
  {[2,6,7].includes(page)&&<View style={row}>{[2,6,7].map((v,i)=><T key={v} color={page===v?accent:'#99aba4'}>{i+1} · {names[v]}</T>)}</View>}
  {page===2&&(basket.length?<>{basket.map(p=><View key={p.id} style={glass}><T s={18}>{p.name}</T><T>{money(p.price*cart[p.id])}</T><View style={row}>{control(p)}{btn('Удалить',()=>set({...cart,[p.id]:0}))}</View></View>)}{btn('Очистить корзину',()=>set({}))}<T s={23}>Итого · {money(sum)}</T>{btn('Далее',()=>go(6),true)}</>:btn('Выбрать товары',()=>go(1),true))}
  {page===6&&<><Field v={name} set={customer} label="Имя покупателя"/><Field v={phone} set={number} label="Телефон" type="phone-pad"/>{btn('К оплате',()=>{if(!name.trim()||phone.replace(/\D/g,'').length<7)throw Error('Укажите имя и телефон');go(7)},true)}
  {[...clients.values()].map(group=>{const s=group.at(-1);return btn(s.customer+' · '+(s.phone||''),()=>{customer(s.customer);number(s.phone||'')},false,s.id)})}</>}
  {page===7&&<><T>{name} · {phone}</T><T s={25}>{money(sum)}</T>{['cash','card','debt'].map((v,i)=>btn(['Наличными','Картой','В долг'][i],()=>pay(v),payment===v))}
  {btn('Подтвердить продажу',()=>save(checkout(db,cart,name,phone,payment,date(),String(Date.now())),()=>{set({});customer('');number('');pay('cash');go(0);Alert.alert('Продажа сохранена')}),true)}</>}
-{page===3&&(clients.size?[...clients.values()].map(group=><View key={group[0].id} style={glass}><T s={21}>{group.at(-1).customer}</T><T>{group.at(-1).phone}</T>{group.slice().reverse().map(s=><View key={s.id} style={{gap:8}}><T color={accent}>{s.date} · {money(total(s))}</T><T>{s.lines.map(l=>l.name+' × '+l.qty).join(', ')}</T>{owing(s)>0&&<><T>Долг · {money(owing(s))}</T><Field v={part[s.id]||''} set={v=>edit({...part,[s.id]:v})} label="Сумма погашения" type="numeric"/>{btn('Записать оплату',()=>{const v=Number(part[s.id]);if(!Number.isSafeInteger(v)||v<=0||v>owing(s))throw Error('Проверьте сумму');save({...db,sales:db.sales.map(x=>x.id===s.id?{...x,paid:(x.paid||0)+v,receipts:[...(x.receipts||[]),{date:date(),value:v}]}:x)},()=>edit({}))})}</>}</View>)}</View>):<T>Здесь появятся покупатели после первой продажи</T>)}
- {page===4&&<>{btn('Склад',()=>go(5))}{btn('Расходы',()=>go(8))}{btn('Отчёты Excel',()=>go(10))}{btn('Копии, товары и обновления',()=>open('settings'))}
+{page===3&&<>{btn(focus.debts?"Показать всех":"Только должники",()=>setFocus({debts:!focus.debts}),!!focus.debts)}{(clients.size?[...clients.values()].map(group=><View key={group[0].id} style={glass}><T s={21}>{group.at(-1).customer}</T><T>{group.at(-1).phone}</T><T color={accent}>Долг · {money(group.reduce((n,s)=>n+owing(s),0))}</T>{group.slice().reverse().map(s=><View key={s.id} style={{gap:8}}><T color={accent}>{s.date} · {money(total(s))}</T><T>{s.lines.map(l=>l.name+' × '+l.qty).join(', ')}</T>{owing(s)>0&&<><T>Долг · {money(owing(s))}</T><Field v={part[s.id]||''} set={v=>edit({...part,[s.id]:v})} label="Сумма погашения" type="numeric"/>{btn('Записать оплату',()=>{const v=Number(part[s.id]);if(!Number.isSafeInteger(v)||v<=0||v>owing(s))throw Error('Проверьте сумму');save({...db,sales:db.sales.map(x=>x.id===s.id?{...x,paid:(x.paid||0)+v,receipts:[...(x.receipts||[]),{date:date(),value:v}]}:x)},()=>edit({}))})}</>}</View>)}</View>):<T>{focus.debts?'Нет непогашенных долгов':'Здесь появятся покупатели после первой продажи'}</T>)}</>}
+ {page===4&&<>{btn('Склад',()=>go(5))}{btn('Расходы',()=>go(8))}{btn('Отчёты Excel',()=>journal({}))}{btn('Копии, товары и обновления',()=>open('settings'))}
  <T s={21}>Цвет акцента</T><View style={row}>{['#84ffda','#91bcff','#d4b0ff','#ffffff'].map(c=><Pressable key={c} disabled={busy} onPress={()=>save({...db,accent:c})} style={{backgroundColor:c,width:50,height:50,borderRadius:26}}/>)}</View>
  <T s={21}>Виджеты</T>{labels.map((v,i)=>btn((hidden.includes(i)?'+ ':'✓ ')+v,()=>save({...db,hidden:hidden.includes(i)?hidden.filter(x=>x!==i):[...hidden,i]}),!hidden.includes(i)))}</>}
  {page===5&&<><T>Перед первой продажей внесите текущий остаток и закупочную цену. Себестоимость рассчитывается по средней цене.</T>
@@ -125,7 +130,7 @@ export default function Dashboard({db,photos,save,open,busy}) {
  {(db.expenses||[]).slice().reverse().map((e,i)=><T key={i}>{e.date} · {e.note} · {money(e.value)}</T>)}</>}
  </Animated.View></ScrollView>
  {page===1&&basket.length>0&&btn('Корзина · '+money(sum),()=>go(2),true)}
- {![6,7].includes(page)&&<Dock page={page} go={go} accent={accent}/>}
+ {![6,7].includes(page)&&<Dock page={page} go={i=>{setFocus({});go(i)}} accent={accent}/>}
  </KeyboardAvoidingView>
 }
 
@@ -141,13 +146,13 @@ function rangeFor(mode,offset,now=new Date()){
  if(mode>=2)d.setMonth(d.getMonth()+(mode===2?1:3),0);
  return [start,iso(d)];
 }
-function Reports({db,save,open,period,profit,accent,btn}){
- const [mode,choose]=useState(period),[offset,shift]=useState(0),[query,find]=useState(''),[method,filter]=useState(''),[draft,edit]=useState(null);
+function Reports({focus,jump,day,db,save,open,period,profit,accent,btn}){
+ const [mode,choose]=useState(profit?period:focus.mode??period),[offset,shift]=useState(profit?0:focus.offset??0),[query,find]=useState(''),[method,filter]=useState(profit?'':focus.method||''),[draft,edit]=useState(null);
  const [start,end]=rangeFor(mode,offset);
  const pretty=x=>x.split('-').reverse().join('.');
  const within=s=>s.date>=start&&s.date<=end;
  const methods={'':'Все',cash:'Наличные',card:'Карта',debt:'Долг'};
- const sales=db.sales.filter(s=>within(s)&&(profit||((!method||s.payment===method)&&[s.customer,s.phone,...s.lines.map(l=>l.name)].join(' ').toLowerCase().includes(query.toLowerCase().trim())))).reverse().sort((a,b)=>b.date.localeCompare(a.date));
+ const sales=db.sales.filter(s=>within(s)&&(profit||((!focus.product||s.lines.some(l=>l.productId===focus.product.id))&&(!method||(s.payment||'other')===method)&&[s.customer,s.phone,...s.lines.map(l=>l.name)].join(' ').toLowerCase().includes(query.toLowerCase().trim())))).reverse().sort((a,b)=>b.date.localeCompare(a.date));
  const days=new Map();
  let revenue=0,cost=0,expenses=0,known=true;
  function add(d,v){days.set(d,(days.get(d)||0)+v)}
@@ -181,11 +186,13 @@ function Reports({db,save,open,period,profit,accent,btn}){
  <View style={row}>{['День','Неделя','Месяц','Квартал','Всё время'].slice(0,profit?4:5).map((v,i)=>btn(v,()=>{choose(i);shift(0)},mode===i))}</View>
  {mode!==4&&<View style={row}>{btn('‹',()=>shift(offset-1))}<T s={14}>{pretty(start)}{start!==end?' – '+pretty(end):''}</T>{btn('›',()=>shift(Math.min(0,offset+1)))}</View>}
  {profit?<><View style={glass}><T>Чистая прибыль</T><T s={26} color={accent}>{known?money(revenue-cost-expenses):'Нет себестоимости'}</T>
- {known&&values.length>1&&<><Chart values={values} accent={accent}/><T s={13}>Прибыль по дням операций · {pretty(dates[0])} — {pretty(dates.at(-1))}</T></>}</View>
+ {known&&values.length>0&&<Trends key={start} dates={dates} values={values} accent={accent} jump={day}/>}</View>
  {['Выручка','Себестоимость','Расходы'].map((v,i)=><View key={v} style={{...glass,...row}}><T>{v}</T><T>{money([revenue,known?cost:null,expenses][i])}</T></View>)}
  <T color="#b4c9c2">Выручка включает продажи в долг. Прибыль рассчитана после вычета себестоимости и расходов.</T>
- {dates.reverse().map(d=><View key={d} style={row}><T>{pretty(d)}</T><T>{known?money(days.get(d)):'—'}</T></View>)}</>:<>
+ {sales.length>0&&<View style={glass}><T s={19}>Прибыль по товарам</T><T s={13}>До вычета общих расходов</T>{categories(sales).map(p=><Pressable key={p.id} style={{paddingVertical:10,gap:5}} onPress={()=>jump({mode,offset,product:{id:p.id,name:p.name},from:9})}><T>{p.name}</T><T color={accent}>{p.qty} шт. · {money(p.margin)}  ›</T></Pressable>)}</View>}
+  {dates.reverse().map(d=><Pressable onPress={()=>day(d)} key={d} style={row}><T>{pretty(d)}</T><T>{known?money(days.get(d)):'—'}</T></Pressable>)}</>:<>
  <Field v={query} set={find} label="Покупатель, телефон или товар"/>{payment(method,filter,true)}
+ {focus.product&&<View style={glass}><T s={19}>{focus.product.name}</T>{categories(sales).filter(p=>p.id===focus.product.id).map(p=><View key={p.id} style={{gap:6}}><T>Покупок · {p.orders.size}  /  {p.qty} шт.</T><T>Выручка · {money(p.revenue)}</T><T color={accent}>Валовая прибыль · {money(p.margin)}</T></View>)}<T s={13}>Ниже полные продажи с этим товаром</T></View>}
  <View style={glass}><T>Продаж · {sales.length}</T><T s={24}>{money(revenue)}</T>
  {sales.length>0&&btn('Экспорт в Excel',()=>open('xlsx',{start:mode===4?sales.at(-1).date:start,end:mode===4?sales[0].date:end,ids:sales.map(s=>s.id)}),true)}</View>
  {!sales.length&&<T>По этим условиям продаж нет</T>}
@@ -193,4 +200,52 @@ function Reports({db,save,open,period,profit,accent,btn}){
  {s.lines.map((l,i)=><T key={i}>{l.name} · {l.qty} × {money(l.price)}</T>)}<T s={19}>{money(total(s))}</T>
  <View style={row}>{btn('Изменить',()=>edit(s))}{btn('Удалить',()=>Alert.alert('Удалить продажу?',s.customer+' · '+money(total(s))+'\nИзменятся остатки и долги. Связанные оплаты также удалятся.',[{text:'Отмена',style:'cancel'},{text:'Удалить',style:'destructive',onPress:()=>save({...db,sales:db.sales.filter(x=>x.id!==s.id)})}]))}</View></View>)}</>}
  </>
+}
+
+function categories(sales){
+ const map=new Map();
+ for(const s of sales)for(const l of s.lines){
+  const p=map.get(l.productId)||{id:l.productId,name:l.name,qty:0,margin:0,orders:new Set(),revenue:0};
+  p.orders.add(s.id);p.qty+=l.qty;p.revenue+=l.qty*l.price;
+  if(l.cost==null)p.margin=null;else if(p.margin!=null)p.margin+=l.qty*(l.price-l.cost);
+  map.set(p.id,p)
+ }
+ return [...map.values()].sort((a,b)=>(b.margin??-Infinity)-(a.margin??-Infinity))
+}
+function Trends({dates,values,accent,jump}){
+ const [width,size]=useState(0),[index,pick]=useState(null);
+ const i=Math.min(index??values.length-1,values.length-1);
+ const drag=useRef({}).current;
+ function update(e){const x=e.nativeEvent.pageX-drag.origin;pick(Math.max(0,Math.min(values.length-1,Math.round(x*(values.length-1)/Math.max(1,width)))))}
+ return <>
+ {values.length>1&&<View onLayout={e=>size(e.nativeEvent.layout.width)} style={{marginHorizontal:4}} onStartShouldSetResponder={()=>true}
+ onResponderGrant={e=>{drag.origin=e.nativeEvent.pageX-e.nativeEvent.locationX;drag.x=e.nativeEvent.pageX;drag.moved=false;update(e)}}
+ onResponderMove={e=>{if(Math.abs(e.nativeEvent.pageX-drag.x)>4)drag.moved=true;update(e)}}
+ onResponderRelease={e=>{if(!drag.moved)jump(dates[Math.max(0,Math.min(values.length-1,Math.round((drag.x-drag.origin)*(values.length-1)/Math.max(1,width))))])}}>
+ <View pointerEvents="none"><Chart values={values} accent={accent}/>
+ <View style={{position:'absolute',left:i*width/(values.length-1),height:84,width:1,backgroundColor:accent+'99'}}/></View></View>}
+ <Pressable onPress={()=>jump(dates[i])} style={{...row,paddingVertical:10}}><T>{dates[i].split('-').reverse().join('.')}</T><T color={accent}>{money(values[i])}  ›</T></Pressable>
+ </>
+}
+function breakdown(sales){
+ const methods=[['card','Карта','#8ebcff'],['cash','Наличные','#76f9c7'],['debt','В долг','#ffc978'],['other','Без способа','#cdb5ff']];
+ let end=0;
+ return methods.map(([key,label,color])=>{
+ const value=sales.reduce((n,s)=>n+((s.payment||'other')===key?total(s):0),0);
+ end+=value;return {key,label,value,color,end}
+ }).filter(x=>x.value>0)
+}
+function Payments({sales,jump}){
+ const groups=breakdown(sales),sum=groups.at(-1)?.end;
+ if(!sum)return null;
+ const part=t=>groups.find(g=>g.end>t*sum)||groups.at(-1);
+ return <View style={glass}><T s={19}>Способы оплаты</T>
+ <Pressable style={{width:132,height:132,alignSelf:'center'}} onPress={e=>{
+ const x=e.nativeEvent.locationX-66,y=e.nativeEvent.locationY-66;
+ if(Math.hypot(x,y)>32)jump(part((Math.atan2(x,-y)/(2*Math.PI)+1)%1).key)
+ }}>
+ <View pointerEvents="none" style={{position:'absolute',inset:0}}>
+ {Array.from({length:120},(_,i)=>{const a=i*Math.PI/60;return <View key={i} style={{position:'absolute',width:4.3,height:22,backgroundColor:part(i/120).color,left:64+52*Math.sin(a),top:55-52*Math.cos(a),transform:[{rotate:a+'rad'}]}}/>})}
+ </View></Pressable>
+ {groups.map(g=><Pressable key={g.key} style={{...row,paddingVertical:9}} onPress={()=>jump(g.key)}><T color={g.color}>{g.label} · {+(g.value*100/sum).toFixed(1)}%</T><T>{money(g.value)}  ›</T></Pressable>)}</View>
 }
