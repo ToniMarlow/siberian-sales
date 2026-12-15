@@ -1,0 +1,163 @@
+import React, { useEffect, useRef } from 'react';
+import { Alert, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { WebView } from 'react-native-webview';
+import { File, Paths } from 'expo-file-system';
+import * as Picker from 'expo-document-picker';
+import * as Sharing from 'expo-sharing';
+import * as Updates from 'expo-updates';
+import { Linking } from 'react-native';
+import { salesHtml, photoSources } from './sales-ui';
+
+const origin = 'https://sales.internal.invalid/';
+const jpegPrefix = 'data:image/jpeg;base64,';
+const photoHost = 'static.siberianhealth.com';
+const shopHost = 'uz.siberianhealth.com';
+const source = { html: salesHtml, baseUrl: origin };
+const permittedExport = /^(?:sales_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.xlsx|siberian-backup-\d{4}-\d{2}-\d{2}\.json)$/;
+
+async function loadPhoto(address, id) {
+  const file = new File(Paths.document, 'product-photo-' + id);
+  if (file.exists && file.size > 8) return file;
+  if (!address) {
+    const response = await fetch('https://' + shopHost + '/ru/shop/catalog/product/500967/');
+    if (!response.ok) throw Error('Photo page unavailable');
+    const html = (await response.text()).replaceAll('\\/', '/');
+    const match = html.match(/(?:https:)?\/\/static\.siberianhealth\.com\/public\/[^\s"'<>]*500967_[a-zA-Z0-9_.-]+\.(?:jpg|jpeg|png|webp)/);
+    if (!match) throw Error('Photo unavailable');
+    address = match[0].startsWith('//') ? 'https:' + match[0] : match[0];
+  }
+  const url = new URL(address);
+  if (url.protocol !== 'https:' || url.hostname !== photoHost) throw Error('Invalid image origin');
+  if (file.exists) file.delete();
+  return File.downloadFileAsync(url.href, file, { idempotent: true });
+}
+
+export default function App() {
+  const web = useRef(null);
+  const updating = useRef(false);
+  const syncing = useRef(false);
+  const active = useRef(true);
+  const js = (name, ...args) => {
+    if (active.current) {
+      web.current?.injectJavaScript(name + '(' + args.map(arg => JSON.stringify(arg)).join(',') + ');true;');
+    }
+  };
+
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
+
+  async function syncPhotos() {
+    if (syncing.current) return;
+    syncing.current = true;
+    let failures = 0;
+    try {
+      for (const [id, address] of Object.entries(photoSources)) {
+        try {
+          const file = await loadPhoto(address, id);
+          if (file.size > 5_000_000) {
+            file.delete();
+            throw Error('Photo too large');
+          }
+          const body = await file.base64();
+          const type = body.startsWith('/9j/') ? 'jpeg'
+            : body.startsWith('iVBOR') ? 'png'
+            : body.startsWith('UklGR') ? 'webp' : null;
+          if (!type) {
+            file.delete();
+            throw Error('Invalid photo');
+          }
+          js('acceptProductPhoto', id, type === 'jpeg' ? jpegPrefix + body : 'data:image/' + type + ';base64,' + body);
+        } catch {
+          failures++;
+        }
+      }
+    } finally {
+      syncing.current = false;
+      js('photoSyncDone', failures);
+    }
+  }
+
+  async function update() {
+    if (updating.current) return;
+    if (!Updates.isEnabled) {
+      Alert.alert('Обновление', 'Доступно в сборке, подключённой к Expo Update.');
+      return;
+    }
+    updating.current = true;
+    try {
+      const result = await Updates.checkForUpdateAsync();
+      if (!result.isAvailable) {
+        Alert.alert('Обновление', 'Установлена последняя версия для этой сборки.');
+        return;
+      }
+      const update = await Updates.fetchUpdateAsync();
+      if (!update.isNew && !update.isRollBackToEmbedded) return;
+      Alert.alert('Обновление готово', 'Применить его и перезапустить приложение?', [
+        { text: 'Позже', style: 'cancel' },
+        { text: 'Перезапустить', onPress: () => Updates.reloadAsync().catch(() => Alert.alert('Не удалось перезапустить приложение.')) },
+      ]);
+    } catch {
+      Alert.alert('Обновление', 'Не удалось проверить обновление. Проверьте интернет и повторите попытку.');
+    } finally {
+      updating.current = false;
+    }
+  }
+
+  async function handleMessage(event) {
+    let data;
+    try {
+      data = JSON.parse(event.nativeEvent.data);
+      if (data.action === 'syncPhotos') {
+        await syncPhotos();
+      } else if (data.action === 'update') {
+        await update();
+      } else if (data.action === 'manufacturer') {
+        await Linking.openURL('https://www.siberianwellness.com/');
+      } else if (data.action === 'export') {
+        if (!permittedExport.test(data.name) || typeof data.encoded !== 'string' || data.encoded.length > 40_000_000) throw Error();
+        const file = new File(Paths.cache, data.name);
+        file.create({ overwrite: true });
+        file.write(data.encoded, { encoding: 'base64' });
+        const mimeType = data.name.endsWith('.xlsx')
+          ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          : 'application/json';
+        await Sharing.shareAsync(file.uri, { mimeType });
+      } else if (data.action === 'restore') {
+        const result = await Picker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
+        if (result.canceled) return;
+        const file = new File(result.assets[0].uri);
+        if (file.size > 25_000_000) throw Error();
+        js('restoreBackup', await file.text());
+      }
+    } catch {
+      Alert.alert('Не удалось выполнить действие', 'Проверьте выбранный файл или попробуйте ещё раз.');
+    }
+  }
+
+  return (
+    <SafeAreaProvider style={{ backgroundColor: '#061523' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#061523' }}>
+        <View style={{ flex: 1 }}>
+          <WebView
+            ref={web}
+            source={source}
+            originWhitelist={['*']}
+            onShouldStartLoadWithRequest={({ url }) => url === origin || url === 'about:blank'}
+            onLoadEnd={syncPhotos}
+            onMessage={handleMessage}
+            javaScriptEnabled
+            domStorageEnabled
+            allowFileAccess={false}
+            mixedContentMode="never"
+            setSupportMultipleWindows={false}
+            style={{ backgroundColor: '#061523' }}
+          />
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+

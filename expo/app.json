@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Siberian · Продажи",
+    "slug": "siberian-salessiberian-sales",
+    "version": "1.5.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "uz.siberian.sales",
+      "versionCode": 6
+    },
+    "owner": "tonimarlow",
+    "extra": {
+      "eas": {
+        "projectId": "3198939d-ef95-4abc-b6b4-413e53914b25"
+      }
+    }
+  }
+}
