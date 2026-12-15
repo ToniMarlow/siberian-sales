@@ -1,5 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react';
-import {Animated,Pressable,Text,View,TextInput,Image,ScrollView,Alert,BackHandler,KeyboardAvoidingView} from 'react-native';
+import {AccessibilityInfo,Animated,Pressable,Text,View,TextInput,Image,ScrollView,Alert,BackHandler,KeyboardAvoidingView} from 'react-native';
 import {stock,total,owing,checkout,overview} from './ledger';
 const money=n=>n==null?'Нет себестоимости':String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' сум';
 const glass={backgroundColor:'#071b18',experimental_backgroundImage:'linear-gradient(145deg, #203b36 0%, #091916 36%, #041411 69%, #104338 100%)',borderWidth:0.8,borderColor:'#99cfc14d',borderTopColor:'#cefff3aa',borderRadius:21,padding:15,gap:7};
@@ -7,13 +7,37 @@ const icons=[{"uri":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAA
 function Dock({page,go,accent}){
  const [width,resize]=useState(0);
  const active=page===5||page===8?4:page;
+ const shine=useRef(new Animated.Value(0)).current;
+ const previous=useRef(active);
+ const reduced=useRef(false);
+ useEffect(()=>{
+  let mounted=true;
+  const change=value=>{if(mounted){reduced.current=value;if(value)shine.setValue(0)}};
+  const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',change);
+  AccessibilityInfo.isReduceMotionEnabled().then(change).catch(()=>{});
+  return ()=>{mounted=false;sub.remove()};
+ },[shine]);
  const pos=useRef(new Animated.Value(active)).current;
  useEffect(()=>{
+  if(reduced.current){pos.setValue(active);previous.current=active;return}
+  if(previous.current!==active){
+   previous.current=active;
+   shine.setValue(0);
+   Animated.timing(shine,{toValue:1,duration:480,useNativeDriver:true}).start();
+  }
   const motion=Animated.spring(pos,{toValue:active,damping:24,stiffness:270,mass:0.8,useNativeDriver:true});
-  motion.start();return ()=>motion.stop();
+  motion.start();return ()=>{motion.stop();shine.stopAnimation()};
  },[active,pos]);
  return <View style={{marginTop:9,marginHorizontal:5,borderRadius:34,overflow:'hidden',backgroundColor:'#061914',borderWidth:0.8,borderColor:'#bcffe742',borderTopColor:'#dcfff68c',paddingHorizontal:6,experimental_backgroundImage:'linear-gradient(150deg, #22433d 0%, #071a16 35%, #061312 70%, #11332d 100%)'}}>
   <View onLayout={e=>resize(e.nativeEvent.layout.width)} style={{height:60,flexDirection:'row',alignItems:'center'}}>
+   {width>0&&<Animated.View pointerEvents="none" style={{
+    position:'absolute',top:0,left:width/10-49,width:98,height:60,
+    opacity:shine.interpolate({inputRange:[0,0.2,0.52,1],outputRange:[0,1,0.7,0]}),
+    transform:[{translateX:Animated.multiply(pos,width/5)},{scaleX:shine.interpolate({inputRange:[0,0.32,1],outputRange:[0.58,1.34,0.68]})}],
+    experimental_backgroundImage:'linear-gradient(110deg, '+accent+'00 16%, '+accent+'24 40%, #ffffff42 49%, '+accent+'30 55%, '+accent+'00 84%)'
+   }}>
+    {[0,1].map(edge=><View key={edge} style={{position:'absolute',top:edge?58:0,left:edge?9:29,width:60,height:2,experimental_backgroundImage:'linear-gradient(90deg, #ffffff00 0%, #ffffffcc 50%, #ffffff00 100%)'}}/>)}
+   </Animated.View>}
    {width>0&&<Animated.View pointerEvents="none" style={{position:'absolute',left:width/10-9,bottom:5,width:18,height:3,borderRadius:2,backgroundColor:accent,opacity:pos.interpolate({inputRange:[1,2,3],outputRange:[1,0,1],extrapolate:'clamp'}),transform:[{translateX:Animated.multiply(pos,width/5)}]}}/>}
    {names.slice(0,5).map((name,i)=><Pressable key={name} accessibilityLabel={name} accessibilityRole="tab" accessibilityState={{selected:active===i}} onPress={()=>go(i)} style={({pressed})=>({flex:1,height:60,alignItems:'center',justifyContent:'center',transform:[{scale:pressed?0.88:1}]})}>
     <View style={{alignItems:'center',justifyContent:'center',width:42,height:42,...(i===2?{backgroundColor:accent,borderRadius:21,overflow:'hidden'}:{})}}>
