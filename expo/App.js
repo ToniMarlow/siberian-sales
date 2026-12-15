@@ -1,3 +1,5 @@
+import Dashboard from './Dashboard';
+import {Pressable, Text} from 'react-native';
 import React, { useEffect, useRef } from 'react';
 import { Alert, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -34,6 +36,23 @@ async function loadPhoto(address, id) {
 }
 
 export default function App() {
+  const [home,setHome]=React.useState(true);
+  const [rows,setRows]=React.useState(null);
+  function refreshHome(){
+    web.current?.injectJavaScript(`(function(){
+      try {
+        if (blocked) throw Error();
+        const rows=data.sales.map(s=>[s.date,amount(s),s.payment==='debt']);
+        window.ReactNativeWebView.postMessage(JSON.stringify({action:'overview',rows}));
+      } catch {
+        window.ReactNativeWebView.postMessage(JSON.stringify({action:'overview',rows:null}));
+      }
+    })();true;`);
+  }
+  function open(tab){
+    web.current?.injectJavaScript(`document.querySelector('[data-tab="${tab}"]').click();true;`);
+    setHome(false);
+  }
   const web = useRef(null);
   const updating = useRef(false);
   const syncing = useRef(false);
@@ -110,7 +129,10 @@ export default function App() {
     let data;
     try {
       data = JSON.parse(event.nativeEvent.data);
-      if (data.action === 'syncPhotos') {
+      if(data.action==='overview'){
+        setRows(data.rows);
+        setHome(true);
+      } else if (data.action === 'syncPhotos') {
         await syncPhotos();
       } else if (data.action === 'update') {
         await update();
@@ -141,12 +163,13 @@ export default function App() {
     <SafeAreaProvider style={{ backgroundColor: '#061523' }}>
       <SafeAreaView style={{ flex: 1, backgroundColor: '#061523' }}>
         <View style={{ flex: 1 }}>
+          {!home && <Pressable accessibilityRole="button" style={{padding:14}} onPress={refreshHome}><Text style={{color:'#87ffda'}}>‹  Главная</Text></Pressable>}
           <WebView
             ref={web}
             source={source}
             originWhitelist={['*']}
             onShouldStartLoadWithRequest={({ url }) => url === origin || url === 'about:blank'}
-            onLoadEnd={syncPhotos}
+            onLoadEnd={()=>{refreshHome();syncPhotos();}}
             onMessage={handleMessage}
             javaScriptEnabled
             domStorageEnabled
@@ -155,6 +178,7 @@ export default function App() {
             setSupportMultipleWindows={false}
             style={{ backgroundColor: '#061523' }}
           />
+          {home && <Dashboard rows={rows} open={open}/>}
         </View>
       </SafeAreaView>
     </SafeAreaProvider>
