@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "Siberian 2 · Тест",
+    "name": "Siberian Sales",
     "slug": "siberian-salessiberian-sales",
     "version": "2.0.0-beta.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
       "package": "uz.siberian.sales.preview",
-      "versionCode": 7,
+      "versionCode": 9,
       "runtimeVersion": {
         "policy": "appVersion"
       }
