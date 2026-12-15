@@ -1,0 +1,30 @@
+name: Prepare Android Expo build
+on:
+  workflow_dispatch:
+jobs:
+  prepare:
+    name: Verify Android dependencies and Expo Update configuration
+    runs_on: linux-medium
+    steps:
+      - uses: eas/checkout
+      - name: Install SDK dependencies
+        run: |
+          npm install --no-audit --no-fund
+          npx expo install --fix
+          npx expo install expo-updates expo-file-system expo-document-picker expo-sharing react-native-webview react-native-safe-area-context
+      - name: Export Android JavaScript
+        run: npx expo export --platform android
+      - name: Configure Expo Update
+        run: |
+          CI=1 npx --yes eas-cli@latest build:configure --platform android --non-interactive
+          CI=1 npx --yes eas-cli@latest update:configure --platform android --non-interactive
+      - uses: eas/upload_artifact
+        if: ${{ always() }}
+        with:
+          type: other
+          name: expo-configuration
+          path: |
+            app.json
+            eas.json
+            package.json
+            package-lock.json
