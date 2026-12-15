@@ -7,13 +7,23 @@
     "userInterfaceStyle": "dark",
     "android": {
       "package": "uz.siberian.sales",
-      "versionCode": 6
+      "versionCode": 6,
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
     },
     "owner": "tonimarlow",
     "extra": {
       "eas": {
         "projectId": "3198939d-ef95-4abc-b6b4-413e53914b25"
       }
-    }
+    },
+    "plugins": [
+      "expo-sharing"
+    ],
+    "updates": {
+      "url": "https://u.expo.dev/3198939d-ef95-4abc-b6b4-413e53914b25"
+    },
+    "ios": {}
   }
 }

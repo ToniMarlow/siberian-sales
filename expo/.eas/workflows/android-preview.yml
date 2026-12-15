@@ -1,0 +1,22 @@
+name: Build Expo Android preview
+on:
+  workflow_dispatch: {}
+jobs:
+  android:
+    name: Compile Android APK for local signing
+    runs_on: linux-medium
+    steps:
+      - uses: eas/checkout
+      - name: Install Android project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate release project
+        run: npx expo prebuild --platform android --no-install
+      - name: Compile signed-by-debug APK for local re-signing
+        run: |
+          cd android
+          EXPO_CHANNEL_NAME=preview ./gradlew --no-daemon assembleRelease
+      - uses: eas/upload_artifact
+        with:
+          type: other
+          name: android-preview
+          path: expo/android/app/build/outputs/apk/release/*.apk
