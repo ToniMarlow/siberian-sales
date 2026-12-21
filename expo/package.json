@@ -19,6 +19,7 @@
     "react-native-webview": "13.16.0"
   },
   "resolutions": {
+    "sax": "1.x",
     "@babel/core": ">=7.28.0 <7.29.20",
     "@babel/helpers": ">=7.28.0 <7.29.20"
   }
